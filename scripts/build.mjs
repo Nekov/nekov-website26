@@ -80,6 +80,7 @@ for (const [c, content] of [[bg, applyBg], [en, applyEn]]) {
 mkdirSync(join(out, 'js/apply'), { recursive: true });
 for (const f of ['config.js', 'validate.js']) cpSync(join(root, 'lib/apply', f), join(out, 'js/apply', f));
 cpSync(join(root, 'src/apply/client.js'), join(out, 'js/apply/client.js'));
+cpSync(join(root, 'src/apply/transport.js'), join(out, 'js/apply/transport.js'));
 cpSync(join(root, 'src/styles/apply.css'), join(out, 'css/apply.css'));
 
 // Open Graph image: the hero portrait at 1200x630.

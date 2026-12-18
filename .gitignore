@@ -11,3 +11,4 @@ data/*
 .vercel/
 .vercel
 review/
+dist-artifact/

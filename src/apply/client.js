@@ -2,6 +2,7 @@
 // config the server uses, so what the screen accepts is exactly what the API accepts.
 import { QUESTIONS, steps, questionScreenCount, isApplicable } from './config.js';
 import { validateAnswer, validateContact } from './validate.js';
+import { api, sendEvent } from './transport.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const C = JSON.parse($('#apply-content').textContent);
@@ -18,21 +19,18 @@ const store = {
 
 const state = { answers: {}, saved: {}, key: 'welcome', maxPct: 0, timer: null, result: null, email: '', contact: JSON.parse(store.get('tf_contact') || '{}'), focusId: null, errors: {}, banner: '' };
 
-// ── API ──────────────────────────────────────────────────────────────
-async function api(method, path, body) {
-  try {
-    const r = await fetch('/api/apply' + (path.includes('?') ? path : path.replace(/\/?$/, '/')), { method, headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: body === undefined ? undefined : JSON.stringify(body) });
-    let data = null; try { data = await r.json(); } catch {}
-    return { ok: r.ok, status: r.status, data };
-  } catch { return { ok: false, status: 0, data: null }; }
-}
-const track = (type, stepKey) => { if (CFG.mode === 'apply') fetch('/api/apply/event/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ type, stepKey }), keepalive: true }).catch(() => {}); };
+// ── API: see transport.js ──
+const track = (type, stepKey) => { if (CFG.mode === 'apply') sendEvent(type, stepKey); };
 
 // ── Navigation (every screen is a history entry, so the browser's Back works) ──
+let historyOK = false;
+function pushHistory(key) { try { history.pushState({ k: key }, '', location.href); historyOK = true; } catch { historyOK = false; } }
+const trail = []; // own back stack, used when the browser history is unavailable (sandboxed frames)
 function go(key, { push = true } = {}) {
   clearTimeout(state.timer);
   state.key = key; state.errors = {}; state.banner = '';
-  if (push) history.pushState({ k: key }, '', location.pathname + location.search);
+  if (push) trail.push(key);
+  if (push) pushHistory(key);
   render();
   const h = $('[data-title]', root); if (h) h.focus({ preventScroll: false });
   window.scrollTo({ top: 0, behavior: 'instant' }); // a new screen starts at the top at once; no animated scroll
@@ -163,7 +161,7 @@ ${f('email', K.email, 'email', 'autocomplete="email" inputmode="email" required'
 ${f('phone', K.phone, 'tel', 'autocomplete="tel" inputmode="tel"', false)}
 <div class="field" data-channel${hasPhone ? '' : ' hidden'}><label for="c_channel">${esc(K.channel)} <span class="q__opt">(${esc(C.ui.optional)})</span></label><select id="c_channel" name="channel"><option value=""></option>${channels}</select></div>
 ${f('link', K.link, 'url', 'autocomplete="url" inputmode="url"', false)}
-<p class="why">${esc(K.why)} <a href="${C.base}/privacy/" target="_blank" rel="noopener">${esc(K.privacyLink)}</a></p>
+<p class="why">${esc(K.why)} <a href="${esc(CFG.privacyUrl || C.base + '/privacy/')}" target="_blank" rel="noopener">${esc(K.privacyLink)}</a></p>
 <label class="check"><input type="checkbox" name="consent_contact"${v.consent_contact ? ' checked' : ''}><span>${esc(K.consentContact)}</span></label>${e.consent_contact ? `<p class="err" role="alert">${esc(K.errors.consent_contact)}</p>` : ''}
 <label class="check"><input type="checkbox" name="consent_marketing"${v.consent_marketing ? ' checked' : ''}><span>${esc(K.consentMarketing)}</span></label>
 ${CFG.turnstileSiteKey ? '<div id="turnstile" class="turnstile"></div>' : ''}
@@ -237,7 +235,7 @@ function bind() {
     if (act === 'start') return startSession();
     if (act === 'resume') return go(state.resumeKey);
     if (act === 'restart') return startSession(true);
-    if (act === 'back') { track('step_back', state.key); return history.length > 1 ? history.back() : go('stage'); }
+    if (act === 'back') { track('step_back', state.key); if (historyOK) return history.back(); trail.pop(); return go(trail.pop() || 'stage'); }
     if (act === 'cont') return go(nextKey(state.key));
     if (act === 'next' || act === 'skip') { if (act === 'skip') { for (const q of screenQs(stepList().find((s) => s.key === state.key))) if (!QUESTIONS[q].required) delete state.answers[q]; } return advance(); }
     if (act === 'cta' ) track('cta_click', 'result');
@@ -339,7 +337,7 @@ async function submit(e) {
     if (t) { const r = await api('GET', '/result/?t=' + encodeURIComponent(t)); if (r.ok) { state.result = r.data.result; state.email = r.data.email; } }
     return render();
   }
-  history.replaceState({ k: 'welcome' }, '', location.href);
+  try { history.replaceState({ k: 'welcome' }, '', location.href); } catch {}
   if (store.get('tf_started')) {
     const r = await api('POST', '/session', { peek: true });
     if (r.ok && r.data.resumed && Object.keys(r.data.answers || {}).length) {
