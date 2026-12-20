@@ -1,6 +1,6 @@
 // Questionnaire UI. Plain ES module, no framework. Flow, rules and validation are imported from the same
 // config the server uses, so what the screen accepts is exactly what the API accepts.
-import { QUESTIONS, steps, questionScreenCount, isApplicable } from './config.js';
+import { QUESTIONS, steps, questionScreenCount, isApplicable, prune, FIRST_PROFILE_STEP } from './config.js';
 import { validateAnswer, validateContact } from './validate.js';
 import { api, sendEvent } from './transport.js';
 
@@ -10,6 +10,7 @@ const CFG = JSON.parse($('#apply-config').textContent);
 const root = $('#apply');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const fmt = (s, o) => String(s).replace(/\{(\w+)\}/g, (_, k) => o[k] ?? '');
 const store = {
@@ -17,7 +18,7 @@ const store = {
   set: (k, v) => { try { sessionStorage.setItem(k, v); } catch {} },
 };
 
-const state = { answers: {}, saved: {}, key: 'welcome', maxPct: 0, timer: null, result: null, email: '', contact: JSON.parse(store.get('tf_contact') || '{}'), focusId: null, errors: {}, banner: '' };
+const state = { answers: {}, saved: {}, key: 'welcome', maxPct: 0, timer: null, result: null, email: '', contact: JSON.parse(store.get('tf_contact') || '{}'), focusId: null, errors: {}, banner: '', saveFailed: false };
 
 // ── API: see transport.js ──
 const track = (type, stepKey) => { if (CFG.mode === 'apply') sendEvent(type, stepKey); };
@@ -52,14 +53,37 @@ function progress(key) {
 }
 
 // ── Answers ──────────────────────────────────────────────────────────
-function localSet(q, v) { state.answers[q] = v; if (QUESTIONS[q].type === 'text') store.set('tf_draft_' + q, v); }
-async function save(q) {
+function localSet(q, v) {
+  state.answers = prune({ ...state.answers, [q]: v });
+  for (const k of Object.keys(state.saved)) if (!(k in state.answers)) delete state.saved[k]; // the server prunes the same answers
+  if (QUESTIONS[q].type === 'text') store.set('tf_draft_' + q, v);
+}
+
+// Saving never blocks the screen: answers are queued and sent one at a time, in order, with retries.
+// (One at a time matters: two parallel saves could overwrite each other on the server.)
+let queue = Promise.resolve();
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+async function saveOnce(q, stepKey) {
   const v = state.answers[q];
-  if (JSON.stringify(state.saved[q]) === JSON.stringify(v)) return true;
-  const r = await api('PATCH', '/answer', { key: q, value: v, stepKey: state.key });
-  if (!r.ok) return false;
-  state.saved[q] = v;
-  state.answers = { ...r.data.answers }; // the server prunes answers that stopped applying
+  if (v === undefined || same(state.saved[q], v)) return true;
+  for (let i = 0; i < 4; i++) {
+    const r = await api('PATCH', '/answer', { key: q, value: v, stepKey });
+    if (r.ok) { state.saved[q] = v; return true; }
+    if (r.status >= 400 && r.status < 500 && r.status !== 429) return false; // rejected: retrying will not help
+    await sleep(600 * 2 ** i);
+  }
+  return false;
+}
+function persist(q) {
+  const stepKey = state.key;
+  queue = queue.then(() => saveOnce(q, stepKey)).then((ok) => { if (!ok) state.saveFailed = true; return ok; });
+  return queue;
+}
+/** Everything answered on screen is on the server. Called before submitting. */
+async function flush() {
+  state.saveFailed = false;
+  await queue;
+  for (const q of Object.keys(state.answers)) if (isApplicable(q, state.answers) && !same(state.saved[q], state.answers[q]) && !(await saveOnce(q, state.key))) return false;
   return true;
 }
 const screenQs = (step) => (step.questions || []).filter((q) => isApplicable(q, state.answers));
@@ -97,7 +121,7 @@ const err = (k) => (state.errors[k] ? `<p class="err" role="alert">${esc(state.e
 function shell(inner, { key, back = true, bar = '' }) {
   const p = key ? progress(key) : null;
   return `${p ? `<div class="prog"><div class="prog__row">${back ? `<button type="button" class="back" data-act="back"><span aria-hidden="true">←</span> ${esc(C.ui.back)}</button>` : '<span></span>'}<span class="prog__label">${esc(fmt(C.ui.step, p))}</span></div><div class="prog__bar" role="progressbar" aria-label="${esc(C.ui.progress)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p.pct}"><span style="width:${p.pct}%"></span></div></div>` : ''}
-<div class="screen">${state.banner ? `<p class="err banner" role="alert">${esc(state.banner)}</p>` : ''}${inner}</div>${bar ? `<div class="bar">${bar}</div>` : ''}`;
+<div class="screen">${(state.banner || state.saveFailed) ? `<p class="err banner" role="alert">${esc(state.banner || C.ui.syncWarn)}</p>` : ''}${inner}</div>${bar ? `<div class="bar">${bar}</div>` : ''}`;
 }
 
 // ── Screens ──────────────────────────────────────────────────────────
@@ -109,11 +133,25 @@ function welcome() {
 function questionsScreen(step) {
   const qs = screenQs(step);
   const multi = step.questions.length > 1;
+  // Cards C1 and C3 are strips on these two screens: same moments as before, no extra tap.
+  const strip = step.key === FIRST_PROFILE_STEP[state.answers.stage] ? trustStrip() : step.key === 'g6' ? proofStrip() : '';
   const body = qs.map((q, i) => questionHtml(q, i === 0 ? 'main' : true)).join('') + (step.key === 'g6' ? ladder() : '');
   const needsNext = multi || qs.some((q) => QUESTIONS[q].type !== 'single') || step.key === 'a4';
   const optionalOnly = qs.every((q) => !QUESTIONS[q].required);
-  const bar = needsNext ? `${optionalOnly ? `<button type="button" class="btn btn--ghost" data-act="skip">${esc(C.ui.skip)}</button>` : ''}<button type="button" class="btn btn--brass" data-act="next" ${screenValid(step) ? '' : 'disabled'}>${esc(C.ui.next)}</button>` : '';
-  return shell(`${body}${err('save')}`, { key: step.key, bar });
+  const skip = `<button type="button" class="btn btn--ghost" data-act="skip">${esc(C.ui.skip)}</button>`;
+  const bar = needsNext ? `${optionalOnly ? skip : ''}<button type="button" class="btn btn--brass" data-act="next" ${screenValid(step) ? '' : 'disabled'}>${esc(C.ui.next)}</button>` : optionalOnly ? skip : '';
+  return shell(`${strip}${body}`, { key: step.key, bar });
+}
+
+function trustStrip() {
+  const k = C.cards.c1, list = CFG.clients || [];
+  const names = list.length ? `<ul class="clients">${list.slice(0, 6).map((c) => `<li>${c.logo ? `<img src="${esc(c.logo)}" alt="${esc(c.name)}" height="24" loading="lazy">` : esc(c.name)}</li>`).join('')}<li class="clients__more">${esc(k.more)}</li></ul>` : '';
+  return `<aside class="strip"><p class="strip__k">${esc(k.kicker)}</p><p class="strip__t">${esc(k.title)}</p>${names}<p class="strip__a">${esc(k.author)}</p></aside>`;
+}
+function proofStrip() {
+  const k = C.cards.c3;
+  const line = (n, stats) => `<p class="strip__line"><strong>${esc(n)}</strong> ${stats.map((s) => esc(s)).join(' · ')}</p>`;
+  return `<aside class="strip strip--proof"><p class="strip__k">${esc(k.kicker)}</p>${line(k.jaya.name, k.jaya.stats)}${line(k.fixed.name, k.fixed.stats)}<p class="strip__q" lang="en">“${esc(k.quote.text)}” — ${esc(k.quote.who)}, ${esc(k.quote.role)}</p><p class="ph">${esc(k.jaya.note)}</p></aside>`;
 }
 
 function ladder() {
@@ -128,21 +166,11 @@ function card(key) {
   const p = progress(prev ? prev.key : 'stage');
   const head = `<div class="prog"><div class="prog__row"><button type="button" class="back" data-act="back"><span aria-hidden="true">←</span> ${esc(C.ui.back)}</button><span class="prog__label">${esc(fmt(C.ui.step, p))}</span></div><div class="prog__bar" role="progressbar" aria-label="${esc(C.ui.progress)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p.pct}"><span style="width:${p.pct}%"></span></div></div>`;
   let inner = '';
-  if (key === 'card_c1') {
-    const k = C.cards.c1, list = CFG.clients || [];
-    const strip = list.length ? `<ul class="clients">${list.slice(0, 8).map((c) => `<li>${c.logo ? `<img src="${esc(c.logo)}" alt="${esc(c.name)}" height="28" loading="lazy">` : esc(c.name)}</li>`).join('')}<li class="clients__more">${esc(k.more)}</li></ul>` : '';
-    inner = `<p class="kicker">${esc(k.kicker)}</p><h1 data-title tabindex="-1">${esc(k.title)}</h1><p class="lead">${esc(k.text)}</p>${strip}<p class="author">${esc(k.author)}</p>`;
-  } else if (key === 'card_c2') {
+  if (key === 'card_c2') {
     const k = C.cards.c2, picked = (state.answers.g4 || []).filter((t) => t !== 'nothing');
     const shown = picked.slice(0, 2);
     const rows = shown.map((t) => `<li><h2>${esc(k.rows[t].title)}</h2><p>${esc(k.rows[t].text)}</p></li>`).join('');
     inner = `<p class="kicker">${esc(k.kicker)}</p><h1 data-title tabindex="-1">${esc(k.title)}</h1>${rows ? `<ul class="rows">${rows}</ul>${picked.length > 2 ? `<p class="muted">${esc(k.more)}</p>` : ''}` : ''}<div class="how"><h2>${esc(k.howTitle)}</h2><ul class="ticks">${k.how.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="words">${k.words.map((w) => `<span>${esc(w)}</span>`).join('')}</p></div>`;
-  } else {
-    const k = C.cards.c3;
-    inner = `<p class="kicker">${esc(k.kicker)}</p><h1 data-title tabindex="-1">${esc(k.title)}</h1>
-<section class="case"><h2>${esc(k.jaya.name)}</h2><p>${esc(k.jaya.text)}</p><p class="stats">${k.jaya.stats.map((s) => `<span>${esc(s)}</span>`).join('')}</p><p class="ph">${esc(k.jaya.note)}</p></section>
-<section class="case"><h2>${esc(k.fixed.name)}</h2><p class="stats">${k.fixed.stats.map((s) => `<span>${esc(s)}</span>`).join('')}</p><p class="ph">${esc(k.fixed.note)}</p></section>
-<figure class="quote"><blockquote lang="en"><p>${esc(k.quote.text)}</p></blockquote><figcaption><strong>${esc(k.quote.who)}</strong>, ${esc(k.quote.role)}</figcaption></figure>`;
   }
   return `${head}<div class="screen">${inner}</div>${next}`;
 }
@@ -161,6 +189,7 @@ ${f('email', K.email, 'email', 'autocomplete="email" inputmode="email" required'
 ${f('phone', K.phone, 'tel', 'autocomplete="tel" inputmode="tel"', false)}
 <div class="field" data-channel${hasPhone ? '' : ' hidden'}><label for="c_channel">${esc(K.channel)} <span class="q__opt">(${esc(C.ui.optional)})</span></label><select id="c_channel" name="channel"><option value=""></option>${channels}</select></div>
 ${f('link', K.link, 'url', 'autocomplete="url" inputmode="url"', false)}
+<div class="field"><label for="c_ctxwork">${esc(C.q.work.title)} <span class="q__opt">(${esc(C.ui.optional)})</span></label><select id="c_ctxwork" name="ctxwork"><option value=""></option>${Object.entries(C.q.work.options).map(([val, lab]) => `<option value="${val}"${v.ctxwork === val ? ' selected' : ''}>${esc(lab)}</option>`).join('')}</select></div>
 <p class="why">${esc(K.why)} <a href="${esc(CFG.privacyUrl || C.base + '/privacy/')}" target="_blank" rel="noopener">${esc(K.privacyLink)}</a></p>
 <label class="check"><input type="checkbox" name="consent_contact"${v.consent_contact ? ' checked' : ''}><span>${esc(K.consentContact)}</span></label>${e.consent_contact ? `<p class="err" role="alert">${esc(K.errors.consent_contact)}</p>` : ''}
 <label class="check"><input type="checkbox" name="consent_marketing"${v.consent_marketing ? ' checked' : ''}><span>${esc(K.consentMarketing)}</span></label>
@@ -218,11 +247,10 @@ function updateCounter(t) {
 }
 function refreshNext() { const b = $('[data-act=next]'); const step = stepList().find((s) => s.key === state.key); if (b && step) b.disabled = !screenValid(step); }
 
-async function advance() {
+function advance() {
   const step = stepList().find((s) => s.key === state.key);
   if (!step) return;
-  for (const q of screenQs(step)) { const v = state.answers[q]; if (v === undefined || (Array.isArray(v) && !v.length) || (v === '' && !state.saved[q])) continue; if (!(await save(q))) { state.errors.save = C.ui.saveError; render(); return; } }
-  if (state.key === 'work' && state.answers.stage === 'browsing') return go('thanks');
+  for (const q of screenQs(step)) { const v = state.answers[q]; if (v === undefined || v === '' || (Array.isArray(v) && !v.length)) continue; persist(q); }
   go(nextKey(state.key));
 }
 
@@ -230,6 +258,12 @@ function bind() {
   root.onclick = async (e) => {
     const chip = e.target.closest('[data-chip]');
     if (chip) { const ta = $('textarea', chip.closest('.q')); const q = ta.dataset.text; const add = chip.dataset.chip; const cur = ta.value.trim(); ta.value = cur ? (cur.includes(add) ? cur : `${cur}, ${add}`) : add; localSet(q, ta.value); autosize(); refreshNext(); return; }
+    // Tapping the option that is already selected (e.g. after going Back) does not fire a change event: move on.
+    const radio = e.target.closest('input[type=radio]');
+    if (radio && QUESTIONS[radio.name] && state.answers[radio.name] === radio.value) {
+      const st = stepList().find((s) => s.key === state.key);
+      if (st && st.questions.length === 1 && st.key !== 'a4') return go(nextKey(st.key));
+    }
     const b = e.target.closest('[data-act]'); if (!b) return;
     const act = b.dataset.act;
     if (act === 'start') return startSession();
@@ -248,14 +282,11 @@ function bind() {
     state.focusId = t.id;
     if (Q.type === 'single') {
       localSet(q, t.value);
+      persist(q); // background: the next screen does not wait for the network
       const step = stepList().find((s) => s.key === state.key);
       const auto = step.questions.length === 1 && step.key !== 'a4';
-      save(q).then((ok) => {
-        if (!ok) { state.errors.save = C.ui.saveError; return render(); }
-        if (!auto) return render();
-        render();
-        state.timer = setTimeout(() => { if (state.key === step.key) { if (q === 'work' && state.answers.stage === 'browsing') return go('thanks'); go(nextKey(step.key)); } }, reduceMotion ? 0 : 300);
-      });
+      render();
+      if (auto) state.timer = setTimeout(() => { if (state.key === step.key) go(nextKey(step.key)); }, reduceMotion ? 0 : 300);
       return;
     }
     if (Q.type === 'multi') {
@@ -288,6 +319,7 @@ function utm() { const p = new URLSearchParams(location.search); return Object.f
 async function startSession(restart = false) {
   const r = await api('POST', '/session', { locale: CFG.lang, deviceClass: matchMedia('(max-width: 820px)').matches ? 'mobile' : 'desktop', utm: utm(), src: new URLSearchParams(location.search).get('src'), referrer: document.referrer, restart });
   if (!r.ok) { state.banner = C.contact.errors.generic; return render(); }
+  queue = Promise.resolve(); state.saveFailed = false;
   state.answers = r.data.answers || {}; state.saved = { ...state.answers };
   const answered = Object.keys(state.answers).length > 0;
   if (r.data.resumed && answered && !restart) {
@@ -314,6 +346,8 @@ async function submit(e) {
   const v = validateContact(contact);
   if (!v.ok) { state.errors = v.errors; state.banner = ''; render(); const first = $('[role=alert]'); if (first) first.scrollIntoView({ block: 'center' }); return; }
   const btn = $('[data-submit]'); btn.disabled = true; btn.textContent = K.submitting;
+  if (c.ctxwork) { localSet('work', c.ctxwork); persist('work'); }
+  if (!(await flush())) { state.banner = C.ui.saveError; render(); return; } // answers are on the server before we ask it to score them
   const r = await api('POST', '/submit', { contact: v.value, turnstileToken: tsToken, website: new FormData(e.target).get('website') || '' });
   if (r.ok) {
     state.result = r.data.result; state.email = r.data.email; state.errors = {};

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { evaluate, publicResult, readiness, level } from '../lib/apply/scoring.js';
-import { steps, prune, questionScreenCount, applicableKeys } from '../lib/apply/config.js';
+import { steps, prune, questionScreenCount, applicableKeys, QUESTIONS, FIRST_PROFILE_STEP } from '../lib/apply/config.js';
 import { validateAnswer, missingRequired, validateContact } from '../lib/apply/validate.js';
 
 const LONG = 'Достатъчно дълъг отговор за целта на теста.'; // >= 20 chars
@@ -47,19 +47,40 @@ test('visitor-facing result never leaks points, tier names or breakdown', () => 
 });
 
 // ── Flow ──
-test('screen counts match the brief: A 13 (+1 with g7), B and C 14 (+1)', () => {
-  assert.equal(questionScreenCount({ stage: 'idea' }), 13);
-  assert.equal(questionScreenCount({ stage: 'noidea' }), 13);
-  assert.equal(questionScreenCount({ stage: 'launched' }), 14);
-  assert.equal(questionScreenCount({ stage: 'running' }), 14);
-  assert.equal(questionScreenCount({ stage: 'idea', g6: 'below_consult' }), 14);
-  assert.equal(questionScreenCount({ stage: 'running', g6: 'unknown' }), 15);
+test('screen counts after the completion-rate optimisation: A 12 (+1 with g7), B and C 13 (+1), browsing 1', () => {
+  assert.equal(questionScreenCount({ stage: 'idea' }), 12);
+  assert.equal(questionScreenCount({ stage: 'noidea' }), 12);
+  assert.equal(questionScreenCount({ stage: 'launched' }), 13);
+  assert.equal(questionScreenCount({ stage: 'running' }), 13);
+  assert.equal(questionScreenCount({ stage: 'idea', g6: 'below_consult' }), 13);
+  assert.equal(questionScreenCount({ stage: 'running', g6: 'unknown' }), 14);
+  assert.equal(questionScreenCount({ stage: 'browsing' }), 1);
 });
-test('browsing ends after the work question', () => assert.deepEqual(steps({ stage: 'browsing' }).map((s) => s.key), ['stage', 'work']));
-test('measuring questions come before the explanatory cards (C2/C3 come after g4/g5)', () => {
-  const keys = steps({ stage: 'idea' }).map((s) => s.key);
-  assert.ok(keys.indexOf('card_c1') < keys.indexOf('ai'));
-  assert.ok(keys.indexOf('g4') < keys.indexOf('card_c2')); assert.ok(keys.indexOf('g5') < keys.indexOf('card_c3')); assert.ok(keys.indexOf('card_c3') < keys.indexOf('g6'));
+test('"just looking" ends right after the first answer, with no extra screen', () => assert.deepEqual(steps({ stage: 'browsing' }).map((s) => s.key), ['stage']));
+test('only Card C2 is a screen of its own; C1 and C3 are strips on the first profile screen and on the budget screen', () => {
+  for (const stage of ['idea', 'noidea', 'launched', 'running']) {
+    const keys = steps({ stage }).map((s) => s.key);
+    assert.deepEqual(steps({ stage }).filter((s) => s.card).map((s) => s.key), ['card_c2']);
+    assert.ok(keys.indexOf('g4') < keys.indexOf('card_c2') && keys.indexOf('card_c2') < keys.indexOf('g5'));
+    assert.equal(FIRST_PROFILE_STEP[stage], keys[1], 'the C1 strip sits on the first screen after the stage question');
+    assert.ok(keys.includes('g6'), 'the C3 strip sits on the budget screen');
+  }
+});
+test('"work" is optional context, not a screen: asked on the contact screen', () => {
+  assert.equal(QUESTIONS.work.required, false);
+  assert.ok(!steps({ stage: 'idea' }).some((s) => s.key === 'work'));
+  assert.ok(validateAnswer('work', 'freelance', { stage: 'idea' }).ok);
+});
+test('optional questions: free text and unscored context/research can be skipped', () => {
+  for (const k of ['a1', 'n1', 'b1', 'c1', 'a2', 'n2', 'n3', 'b3', 'c3', 'ai2', 'g5', 'g7_x'].filter((k) => QUESTIONS[k])) assert.equal(QUESTIONS[k].required, false, k);
+  for (const k of ['stage', 'a3', 'a4', 'b2', 'b4', 'c2', 'c4', 'ai1', 'g1', 'g2', 'g3', 'g4', 'g6']) assert.equal(QUESTIONS[k].required, true, `${k} feeds the score or the result and stays required`);
+  assert.ok(validateAnswer('a1', '', { stage: 'idea' }).ok, 'empty is fine');
+  assert.equal(validateAnswer('a1', 'къс', { stage: 'idea' }).error, 'too_short', 'but an answer that is given still needs 20+ characters');
+});
+test('the optimisation never changes the score: the same answers give the same points, tier and index with or without the optional ones', () => {
+  const a = { ...base, work: 'freelance', a1: LONG, a2: 'plan' };
+  const b = { ...base };
+  assert.deepEqual(evaluate(a), evaluate(b));
 });
 test('ai2 only applies when ai1 is not "never"', () => { assert.ok(!applicableKeys({ ai1: 'never' }).includes('ai2')); assert.ok(applicableKeys({ ai1: 'tried_little' }).includes('ai2')); });
 test('changing the stage prunes answers of the old profile', () => {
@@ -77,10 +98,10 @@ test('text: a1 needs 20+ characters', () => { assert.equal(validateAnswer('a1', 
 test('answers for a profile that does not apply are rejected', () => assert.equal(validateAnswer('c2', 'lt3k', { stage: 'idea' }).error, 'not_applicable'));
 test('optional text may be empty', () => assert.ok(validateAnswer('g5', '', {}).ok));
 test('missingRequired lists what is left', () => {
-  const m = missingRequired({ stage: 'idea', work: 'corporate' });
-  for (const k of ['a1', 'a2', 'a3', 'a4', 'ai1', 'g1', 'g2', 'g3', 'g4', 'g6']) assert.ok(m.includes(k), k);
-  assert.ok(!m.includes('g5'));
-  assert.deepEqual(missingRequired({ ...base, a1: LONG, a2: 'plan', a4: 'no_clients', ai1: 'never' }), []);
+  const m = missingRequired({ stage: 'idea' });
+  for (const k of ['a3', 'a4', 'ai1', 'g1', 'g2', 'g3', 'g4', 'g6']) assert.ok(m.includes(k), k);
+  for (const k of ['a1', 'a2', 'g5', 'work']) assert.ok(!m.includes(k), `${k} is optional`);
+  assert.deepEqual(missingRequired({ ...base, a4: 'no_clients', ai1: 'never' }), []);
 });
 test('contact: consent is mandatory, email must be valid', () => {
   const ok = { name: 'Тест', email: 'a@b.co', consent_contact: true };
