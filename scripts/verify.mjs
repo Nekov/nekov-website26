@@ -150,5 +150,17 @@ check('tracking: with ENABLE_TRACKING a banner + config + consent.js are present
 build({ SITE_ENV: '', ENABLE_TRACKING: 'true', GA4_ID: 'G-TEST' }, 'dist-verify-trk2');
 check('tracking: ENABLE_TRACKING=true is ignored outside production', !readFileSync('dist-verify-trk2/index.html', 'utf8').includes('consent-banner'));
 
+// ── Landing pages ──
+{
+  const LP = ['rastezh', 'start', 'kompanii'];
+  const page = (dir, p) => readFileSync(`${dir}/${p}/index.html`, 'utf8');
+  check('landing: indexable in production with one H1, canonical and JSON-LD', LP.every((p) => { const h = page('dist-verify-prod', p); return !/noindex/.test(h) && (h.match(/<h1[ >]/g) || []).length === 1 && h.includes(`rel="canonical" href="https://www.nekov.com/${p}/"`) && h.includes('application/ld+json'); }));
+  check('landing: in the sitemap, without language alternates', LP.every((p) => readFileSync('dist-verify-prod/sitemap.xml', 'utf8').includes(`<loc>https://www.nekov.com/${p}/</loc>`)) && !readFileSync('dist-verify-prod/sitemap.xml', 'utf8').includes('/en/rastezh'));
+  check('landing: no empty placeholders', LP.every((p) => !/\[___|class="ph"/.test(page('dist-verify-prod', p))));
+  check('landing: 360 € on /rastezh and /start, no price at all on /kompanii', page('dist-verify-prod', 'rastezh').includes('360 €') && page('dist-verify-prod', 'start').includes('360 €') && !/360|€/.test(page('dist-verify-prod', 'kompanii')));
+  check('landing: questions are readable without JavaScript and an email is offered', LP.every((p) => { const h = page('dist-verify-prod', p); return h.includes('class="lp-q"') && /<noscript>[^]*mailto:hello@nekov\.com/.test(h); }));
+  check('landing: no third-party script before consent', LP.every((p) => !EXTERNAL_TRACKING.test(page('dist-verify-trk', p)) && page('dist-verify-trk', p).includes('consent-banner')));
+}
+
 console.log(failed ? `\n${failed} check(s) FAILED` : '\nAll checks passed');
 process.exit(failed ? 1 : 0);

@@ -16,6 +16,8 @@ import { privacy, sent } from '../src/pages/simple.mjs';
 import { apply } from '../src/pages/apply.mjs';
 import { applyBg } from '../src/apply/content.bg.mjs';
 import { applyEn } from '../src/apply/content.en.mjs';
+import { landing, landingLd } from '../src/pages/landing.mjs';
+import { PAGES as LANDING } from '../src/landing/content.mjs';
 import { buildImages, pic } from './images.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -83,6 +85,23 @@ cpSync(join(root, 'src/apply/client.js'), join(out, 'js/apply/client.js'));
 cpSync(join(root, 'src/apply/transport.js'), join(out, 'js/apply/transport.js'));
 cpSync(join(root, 'src/styles/apply.css'), join(out, 'css/apply.css'));
 
+// ── Landing pages for ads: /rastezh/, /start/, /kompanii/ (Bulgarian only, indexable) ──
+for (const slug of Object.keys(LANDING)) {
+  const own = `/${slug}/`;
+  const html = layout({
+    c: bg, prod, site: SITE, tracking,
+    page: { meta: LANDING[slug].meta, canonical: own, bare: true, stylesheet: '/css/landing.css', ld: landingLd(slug, SITE) },
+    body: landing(slug, img),
+  });
+  write(join(own, 'index.html'), html.replace('<!--cookies-->', tracking ? `<button type="button" class="linklike" data-consent-open>${bg.consent.settings}</button>` : ''));
+  sitemap.push({ bg: own });
+}
+mkdirSync(join(out, 'js/landing'), { recursive: true });
+cpSync(join(root, 'src/landing/client.js'), join(out, 'js/landing/client.js'));
+cpSync(join(root, 'lib/leads/config.js'), join(out, 'js/landing/config.js'));
+mkdirSync(join(out, 'css'), { recursive: true });
+cpSync(join(root, 'src/styles/landing.css'), join(out, 'css/landing.css'));
+
 // Open Graph image: the hero portrait at 1200x630.
 await sharp(join(root, 'images/nikolay-hero.jpeg')).resize(1200, 630, { fit: 'cover', position: 'attention' }).jpeg({ quality: 82 }).toFile(join(out, 'img/og.jpg'));
 
@@ -137,11 +156,12 @@ if (!prod) {
   writeFileSync(join(out, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
 } else {
   cpSync(join(root, 'robots.txt'), join(out, 'robots.txt'));
-  const alt = (paths) => ['bg', 'en'].map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${SITE}${paths[l]}"/>`).join('\n') + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${paths.bg}"/>`;
+  // A page that exists only in Bulgarian gets no language alternates.
+  const alt = (paths) => (paths.en ? ['bg', 'en'].map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${SITE}${paths[l]}"/>`).join('\n') + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${paths.bg}"/>\n` : '');
   const today = new Date().toISOString().slice(0, 10);
-  const urls = sitemap.flatMap((paths) => [paths.bg, paths.en].map((loc) => `  <url>\n    <loc>${SITE}${loc}</loc>\n    <lastmod>${today}</lastmod>\n${alt(paths)}\n  </url>`));
+  const urls = sitemap.flatMap((paths) => [paths.bg, paths.en].filter(Boolean).map((loc) => `  <url>\n    <loc>${SITE}${loc}</loc>\n    <lastmod>${today}</lastmod>\n${alt(paths)}  </url>`));
   // /workshop is a separate landing page and keeps its own entries.
-  for (const [bgp, enp] of [['/workshop/', '/en/workshop/']]) urls.push(...[bgp, enp].map((loc) => `  <url>\n    <loc>${SITE}${loc}</loc>\n${alt({ bg: bgp, en: enp })}\n  </url>`));
+  for (const [bgp, enp] of [['/workshop/', '/en/workshop/']]) urls.push(...[bgp, enp].map((loc) => `  <url>\n    <loc>${SITE}${loc}</loc>\n${alt({ bg: bgp, en: enp })}  </url>`));
   write('llms.txt', llmsTxt(en, SITE));
   write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`);
 }

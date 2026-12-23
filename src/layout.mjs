@@ -72,6 +72,7 @@ function head({ c, page, prod, site }) {
   <meta property="og:locale" content="${c.lang === 'en' ? 'en_US' : 'bg_BG'}">
   ${prod && page.canonical ? `<meta property="og:url" content="${site}${page.canonical}">` : ''}
   ${prod && page.jsonld ? jsonld(c, site, page.jsonld) : ''}
+  ${prod && page.ld ? `<script type="application/ld+json">${JSON.stringify(page.ld).replace(/</g, '\\u003c')}</script>` : ''}
   <link rel="preload" href="/fonts/source-serif-4-${c.lang === 'bg' ? 'cyrillic' : 'latin'}-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/inter-${c.lang === 'bg' ? 'cyrillic' : 'latin'}-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -102,9 +103,10 @@ function nav(c, page) {
 
 function footer(c, tracking) {
   const f = c.footer;
+  const offers = f.offers ? `\n    <p>${f.offers.map(([t, h]) => `<a href="${h}">${esc(t)}</a>`).join(' ')}</p>` : '';
   return `<footer class="footer">
   <div class="wrap footer__inner">
-    <p>${esc(f.copy)}</p>
+    <p>${esc(f.copy)}</p>${offers}
     <p>
       <a href="https://www.linkedin.com/in/nekov/" target="_blank" rel="noopener">LinkedIn</a>
       <a href="https://youtube.com/@NekovTalks" target="_blank" rel="noopener">YouTube</a>

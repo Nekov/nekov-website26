@@ -253,5 +253,6 @@ export const bg = {
     copy: '© 2026 Николай Неков',
     privacy: 'Поверителност',
     email: 'hello@nekov.com',
+    offers: [['За собственици на бизнес', '/rastezh/'], ['За хора с идея', '/start/'], ['За компании', '/kompanii/']],
   },
 };
