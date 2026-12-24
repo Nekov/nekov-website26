@@ -139,3 +139,4 @@ body:has(.consent-banner:not([hidden])) .lp-sticky{display:none}
   .lp-photo--tall{max-height:600px}
   .lp-sticky{display:none}
 }
+.lp-photo--nikolay-light{object-position:50% 12%}
