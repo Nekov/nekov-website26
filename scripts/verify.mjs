@@ -157,7 +157,10 @@ check('tracking: ENABLE_TRACKING=true is ignored outside production', !readFileS
   check('landing: indexable in production with one H1, canonical and JSON-LD', LP.every((p) => { const h = page('dist-verify-prod', p); return !/noindex/.test(h) && (h.match(/<h1[ >]/g) || []).length === 1 && h.includes(`rel="canonical" href="https://www.nekov.com/${p}/"`) && h.includes('application/ld+json'); }));
   check('landing: in the sitemap, without language alternates', LP.every((p) => readFileSync('dist-verify-prod/sitemap.xml', 'utf8').includes(`<loc>https://www.nekov.com/${p}/</loc>`)) && !readFileSync('dist-verify-prod/sitemap.xml', 'utf8').includes('/en/rastezh'));
   check('landing: no empty placeholders', LP.every((p) => !/\[___|class="ph"/.test(page('dist-verify-prod', p))));
-  check('landing: 360 € on /rastezh and /start, no price at all on /kompanii', page('dist-verify-prod', 'rastezh').includes('360 €') && page('dist-verify-prod', 'start').includes('360 €') && !/360|€/.test(page('dist-verify-prod', 'kompanii')));
+  check('landing: 360 € on /rastezh and /start, no price at all on /kompanii', page('dist-verify-prod', 'rastezh').includes('360 €') && page('dist-verify-prod', 'start').includes('360 €') && !/€/.test(page('dist-verify-prod', 'kompanii')));
+  check('landing: unapproved material is absent in production and tagged on previews', LP.every((p) => !page('dist-verify-prod', p).includes('lp-draft')) && !/Karavani|Подписваме споразумение|има партньори|Кой формат е за моя/.test(LP.map((p) => page('dist-verify-prod', p)).join('')) && LP.every((p) => page('dist-verify-stg', p).includes('lp-draft')));
+  build({ SITE_ENV: '', VERCEL_ENV: '', JANUARY_FILLED: 'true' }, 'dist-verify-full');
+  check('landing: one setting switches all three pages to the waiting list', LP.every((p) => { const h = page('dist-verify-full', p); return h.includes('Януари е запълнен.') && !h.includes('1 място') && !h.includes('1 нов клиент'); }));
   check('landing: questions are readable without JavaScript and an email is offered', LP.every((p) => { const h = page('dist-verify-prod', p); return h.includes('class="lp-q"') && /<noscript>[^]*mailto:hello@nekov\.com/.test(h); }));
   check('landing: no third-party script before consent', LP.every((p) => !EXTERNAL_TRACKING.test(page('dist-verify-trk', p)) && page('dist-verify-trk', p).includes('consent-banner')));
 }

@@ -3,51 +3,50 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { activeSteps, cleanAnswers, cleanContact } from '../lib/leads/config.js';
-import { score } from '../lib/leads/score.js';
+import { cleanAnswers, cleanContact } from '../lib/leads/config.js';
+import { recommend, score } from '../lib/leads/score.js';
 import { leadHandler } from '../lib/leads/handler.js';
 
 let ip = 0;
 const post = (body) => new Request('http://localhost/api/lead/', { method: 'POST', headers: { 'x-forwarded-for': `10.0.0.${++ip}`, origin: 'http://localhost' }, body: typeof body === 'string' ? body : JSON.stringify(body) });
-const LP2 = { blocker: 'owner', age_team: 's30', format: 'monthly', budget_month: '800_2000' };
+const LP2 = { blocker: 'owner', age_team: 's30', executor: 'team', budget_month: '800_2000' };
 const lead = (extra = {}) => ({ page: 'rastezh', answers: LP2, contact: { name: 'Test Person', email: 'test@example.com' }, consentPrivacy: true, ...extra });
 
-test('rastezh rules', () => {
+test('rastezh: rating and proposal', () => {
   assert.equal(score('rastezh', LP2), 'green');
-  assert.equal(score('rastezh', { age_team: 's5', format: 'consult' }), 'green');
-  assert.equal(score('rastezh', { age_team: 'young', format: 'consult' }), 'yellow');
+  assert.equal(score('rastezh', { ...LP2, age_team: 'young' }), 'yellow');
   assert.equal(score('rastezh', { ...LP2, budget_month: '300_800' }), 'yellow');
   assert.equal(score('rastezh', { ...LP2, budget_month: 'lt300' }), 'red');
+  assert.equal(recommend('rastezh', { ...LP2, executor: 'external' }), 'project');
+  assert.equal(recommend('rastezh', LP2), 'monthly');
+  assert.equal(recommend('rastezh', { executor: 'external', budget_month: '300_800' }), 'monthly');
+  assert.equal(recommend('rastezh', { executor: 'external', budget_month: 'lt300' }), 'consult');
 });
 
-test('start rules', () => {
-  const s = (stage, hours_week, format, budget_6m) => score('start', { stage, hours_week, format, budget_6m });
-  assert.equal(s('idea', '2_5', 'consult', 'lt500'), 'green');
-  assert.equal(s('clients', 'gt5', 'project', '3000_10000'), 'green');
-  assert.equal(s('idea', 'gt5', 'monthly', '500_3000'), 'yellow');
-  assert.equal(s('searching', 'gt5', 'consult', '500_3000'), 'yellow');
-  assert.equal(s('idea', 'gt5', 'unsure', 'gt10000'), 'yellow');
-  assert.equal(s('idea', 'lt2', 'consult', 'lt500'), 'red');
+test('start: rating and proposal', () => {
+  const a = (stage, hours_week, budget_6m, executor = 'self') => ({ stage, hours_week, budget_6m, executor });
+  assert.equal(score('start', a('idea', '2_5', '3000_10000')), 'green');
+  assert.equal(score('start', a('searching', 'gt5', 'gt10000')), 'yellow');
+  assert.equal(score('start', a('idea', 'gt5', '500_3000')), 'yellow');
+  assert.equal(score('start', a('idea', 'lt2', 'lt500')), 'red');
+  assert.equal(recommend('start', a('idea', 'lt2', 'gt10000', 'external')), 'project');
+  assert.equal(recommend('start', a('idea', 'gt5', 'gt10000')), 'monthly');
+  assert.equal(recommend('start', a('idea', 'gt5', 'unknown')), 'consult');
 });
 
-test('kompanii rules', () => {
-  const s = (role, start_when, budget) => score('kompanii', { role, start_when, budget });
-  assert.equal(s('propose', '1_3m', 'process'), 'green');
-  assert.equal(s('decide', 'later', 'approved'), 'yellow');
-  assert.equal(s('research', 'later', 'none'), 'red');
-});
-
-test('a single consultation skips the monthly budget, and a stale budget is dropped', () => {
-  assert.ok(!activeSteps('rastezh', { format: 'consult' }).some((s) => s.key === 'budget_month'));
-  const r = cleanAnswers('rastezh', { ...LP2, format: 'consult', budget_month: 'lt300' });
-  assert.ok(r.ok);
-  assert.equal(r.answers.budget_month, undefined);
+test('kompanii: rating, and no proposal', () => {
+  const a = (role, start_when, budget) => ({ role, start_when, budget });
+  assert.equal(score('kompanii', a('propose', '1_3m', 'process')), 'green');
+  assert.equal(score('kompanii', a('decide', 'later', 'approved')), 'yellow');
+  assert.equal(score('kompanii', a('research', 'later', 'none')), 'red');
+  assert.equal(recommend('kompanii', a('decide', '1m', 'approved')), null);
 });
 
 test('validation: unknown values, missing fields, bad email', () => {
   assert.deepEqual(cleanAnswers('rastezh', { ...LP2, blocker: 'x' }).missing, ['blocker']);
   assert.ok(cleanContact('kompanii', { name: 'A', work_email: 'a@b' }).errors.work_email);
   assert.ok(cleanContact('start', {}).errors.name);
+  assert.deepEqual(Object.keys(cleanContact('kompanii', { name: 'A', work_email: 'a@firma.bg' }).errors), ['company', 'job_title']);
 });
 
 test('stores a lead locally and hides the rating word', async () => {
@@ -55,9 +54,10 @@ test('stores a lead locally and hides the rating word', async () => {
   const res = await leadHandler(post(lead({ utm: { utm_content: '2a', evil: 'x' }, score: 'red' })), { LEADS_DIR: dir });
   const body = await res.json();
   assert.equal(res.status, 200);
-  assert.deepEqual(body, { ok: true, screen: 'call' });
+  assert.deepEqual(body, { ok: true, screen: 'call', proposal: 'monthly' });
   const row = JSON.parse((await readFile(join(dir, 'staging-landing-leads.jsonl'), 'utf8')).trim());
   assert.equal(row.score, 'green');
+  assert.equal(row.recommendation, 'monthly');
   assert.equal(row.utm_content, '2a');
   assert.equal(row.evil, undefined);
   assert.equal(row.consent_marketing, false);
@@ -77,7 +77,7 @@ test('without a database the browser is told to mail the lead', async () => {
   const body = await (await leadHandler(post(lead()), { FORMSUBMIT_ALIAS: 'abc', VERCEL: '1' })).json();
   assert.equal(body.relay.url, 'https://formsubmit.co/ajax/abc');
   assert.match(body.relay.fields._subject, /^\[STAGING\] .*\/rastezh/);
-  assert.equal(body.relay.fields['Кое спира растежа най-много?'], 'всичко зависи от мен');
+  assert.equal(body.relay.fields['Кое спира растежа най-много?'], 'Всичко зависи от мен');
 });
 
 test('Supabase: stores through REST, and a failure is an error for the visitor', async () => {

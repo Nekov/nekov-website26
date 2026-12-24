@@ -6,6 +6,7 @@ create table if not exists public.leads (
   page text not null check (page in ('/rastezh', '/start', '/kompanii')),
   answers jsonb not null default '{}',
   score text not null check (score in ('green', 'yellow', 'red')),
+  recommendation text check (recommendation in ('project', 'monthly', 'consult')),
   name text not null,
   email text,
   work_email text,

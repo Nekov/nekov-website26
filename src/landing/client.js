@@ -1,5 +1,5 @@
 // Landing-page form: one question per screen, then POST /api/lead/. Scoring happens on the server.
-import { FORMS, activeSteps, cleanContact } from './config.js';
+import { FORMS, cleanContact, consentError } from './config.js';
 
 const form = document.querySelector('.lp-form');
 const page = form.dataset.page;
@@ -24,6 +24,7 @@ function track(name, extra = {}) {
 let started = false;
 const start = () => { if (!started) { started = true; track('form_start'); } };
 
+const steps = FORMS[page].steps;
 let answers = load();
 const read = () => {
   const out = {};
@@ -33,12 +34,11 @@ const read = () => {
 let index = 0;
 
 function show(i, { focus = false, push = false } = {}) {
-  const steps = activeSteps(page, answers);
   index = Math.max(0, Math.min(i, steps.length - 1));
   const current = steps[index];
   for (const [key, el] of stepEls) el.hidden = key !== current.key;
   form.querySelector('[data-back]').hidden = index === 0;
-  form.querySelector('[data-count]').textContent = `${index + 1} / ${steps.length}`;
+  form.querySelector('[data-count]').textContent = `Въпрос ${index + 1} от ${steps.length}`;
   form.querySelector('.lp-bar i').style.width = `${((index + 1) / steps.length) * 100}%`;
   const el = stepEls.get(current.key);
   // A "next" button only when the answers are already there (coming back) or two questions share a screen.
@@ -49,7 +49,7 @@ function show(i, { focus = false, push = false } = {}) {
 }
 
 function advance(opts = {}) {
-  const current = activeSteps(page, answers)[index];
+  const current = steps[index];
   track('form_step', { step: current.key });
   show(index + 1, { push: true, ...opts });
 }
@@ -74,7 +74,7 @@ form.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter' || !e.target.matches('input[type=radio]')) return;
   e.preventDefault();
   if (!e.target.checked) { e.target.checked = true; e.target.dispatchEvent(new Event('input', { bubbles: true })); }
-  const current = activeSteps(page, answers)[index];
+  const current = steps[index];
   if (current.questions.every((q) => answers[q.key])) advance({ focus: true });
   else stepEls.get(current.key).querySelector('input:not(:checked)[name="' + current.questions.find((q) => !answers[q.key]).key + '"]').focus();
 });
@@ -84,7 +84,7 @@ form.addEventListener('click', (e) => {
   if (!e.target.matches('input[type=radio]') || !pointer) return;
   pointer = false;
   answers = read(); save(answers);
-  const current = activeSteps(page, answers)[index];
+  const current = steps[index];
   if (current.questions.every((q) => answers[q.key])) setTimeout(() => advance(), 180);
 });
 addEventListener('popstate', (e) => { if (!form.hidden) show(e.state?.lp ?? 0); });
@@ -93,7 +93,7 @@ addEventListener('popstate', (e) => { if (!form.hidden) show(e.state?.lp ?? 0); 
 document.querySelectorAll('[data-pick]').forEach((a) => a.addEventListener('click', (e) => {
   if (form.hidden) return; // already sent
   e.preventDefault();
-  const first = activeSteps(page, answers)[0].questions[0];
+  const first = steps[0].questions[0];
   form.querySelector(`input[name="${first.key}"][value="${a.dataset.pick}"]`).checked = true;
   start();
   answers = read(); save(answers);
@@ -129,12 +129,12 @@ async function relay({ url, fields }) {
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
-  if (activeSteps(page, answers)[index].contact !== true) return;
+  if (steps[index].contact !== true) return;
   answers = read();
   const contact = Object.fromEntries(FORMS[page].fields.map((k) => [k, form.elements[k].value]));
   const check = cleanContact(page, contact);
   const errors = { ...check.errors };
-  if (!form.elements.consentPrivacy.checked) errors.consentPrivacy = 'Нужна е отметката за поверителност.';
+  if (!form.elements.consentPrivacy.checked) errors.consentPrivacy = consentError(page);
   setErrors(errors);
   if (Object.keys(errors).length) return;
 
@@ -151,7 +151,7 @@ form.addEventListener('submit', async (e) => {
     if (res.status === 422 && data.fields) { setErrors(data.fields); sendBtn.textContent = sendLabel; sendBtn.disabled = false; return; }
     if (!res.ok || !data.ok) throw new Error('send');
     if (data.relay) await relay(data.relay);
-    done(data.screen);
+    done(data);
   } catch {
     fail.hidden = false;
     sendBtn.disabled = false;
@@ -159,10 +159,12 @@ form.addEventListener('submit', async (e) => {
   }
 });
 
-function done(screen) {
+function done({ screen, proposal }) {
   form.hidden = true;
   try { sessionStorage.removeItem(STORE); } catch {}
-  const el = document.querySelector(`.lp-thanks[data-screen="${screen}"]`);
+  const el = document.querySelector('.lp-thanks');
+  el.querySelectorAll('[data-proposal]').forEach((p) => { p.hidden = p.dataset.proposal !== proposal; });
+  el.querySelectorAll('[data-screen]').forEach((p) => { p.hidden = p.dataset.screen !== screen; });
   el.hidden = false;
   el.focus();
   el.scrollIntoView({ block: 'center' });
