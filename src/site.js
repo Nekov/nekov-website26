@@ -6,6 +6,9 @@ if (toggle && panel) {
     const open = panel.classList.toggle('is-open');
     toggle.setAttribute('aria-expanded', String(open));
   });
+  const close = () => { panel.classList.remove('is-open'); toggle.setAttribute('aria-expanded', 'false'); };
+  panel.addEventListener('click', (e) => { if (e.target.closest('a')) close(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && panel.classList.contains('is-open')) { close(); toggle.focus(); } });
 }
 
 // An explicit language choice is remembered and always honoured (see middleware).

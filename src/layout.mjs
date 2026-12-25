@@ -72,46 +72,40 @@ function head({ c, page, prod, site }) {
   <meta property="og:locale" content="${c.lang === 'en' ? 'en_US' : 'bg_BG'}">
   ${prod && page.canonical ? `<meta property="og:url" content="${site}${page.canonical}">` : ''}
   ${prod && page.jsonld ? jsonld(c, site, page.jsonld) : ''}
-  <link rel="preload" href="/fonts/source-serif-4-${c.lang === 'bg' ? 'cyrillic' : 'latin'}-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/inter-${c.lang === 'bg' ? 'cyrillic' : 'latin'}-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/sofia-sans-${c.lang === 'bg' ? 'cyrillic' : 'latin'}-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <script>document.documentElement.classList.add('js')</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/site.css">
+  <link rel="stylesheet" href="/css/motion.css">
 </head>`;
 }
 
 function nav(c, page) {
   const n = c.nav;
-  const items = n.links.map(([t, h]) => `<li><a href="${h}">${esc(t)}</a></li>`).join('');
+  const home = `${c.base}/`;
+  const items = n.links.map(([t, h]) => `<li><a class="nl" href="${home}${h}">${esc(t)}</a></li>`).join('');
   const sw = page.switch || { bg: '/', en: '/en/' };
-  return `<header class="nav">
+  const other = c.lang === 'bg' ? 'en' : 'bg';
+  return `<header class="nav on-green">
   <div class="wrap nav__inner">
-    <a class="nav__brand" href="${c.base || '/'}${c.base ? '/' : ''}">${esc(n.brand)}</a>
+    <a class="nav__brand" href="${home}"><img src="/logo-line-on-green.svg" alt="${esc(n.brand)}" width="207" height="40"></a>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-panel" aria-label="${esc(n.menuLabel)}">${esc(n.menu)}</button>
     <div class="nav__panel" id="nav-panel">
       <nav aria-label="${esc(n.brand)}"><ul class="nav__links">${items}</ul></nav>
+      <div class="lang"><a class="nl" href="${sw[other]}" data-lang="${other}" hreflang="${other}" lang="${other}" aria-label="${esc(n.langLabel)}">${esc(n.other)}</a></div>
+      <a class="btn btn--sand bt nav__cta" href="${home}#contact">${esc(n.cta)}</a>
     </div>
-    <div class="lang" role="group" aria-label="${esc(n.langLabel)}">
-      <a href="${sw.bg}" data-lang="bg" hreflang="bg" lang="bg"${c.lang === 'bg' ? ' aria-current="true"' : ''}>БГ</a>
-      <a href="${sw.en}" data-lang="en" hreflang="en" lang="en"${c.lang === 'en' ? ' aria-current="true"' : ''}>EN</a>
-    </div>
-    <a class="btn btn--brass nav__cta" href="${CALENDLY}" target="_blank" rel="noopener">${esc(n.cta)}</a>
   </div>
 </header>`;
 }
 
 function footer(c, tracking) {
   const f = c.footer;
-  return `<footer class="footer">
+  return `<footer class="footer on-green">
   <div class="wrap footer__inner">
-    <p>${esc(f.copy)}</p>
-    <p>
-      <a href="https://www.linkedin.com/in/nekov/" target="_blank" rel="noopener">LinkedIn</a>
-      <a href="https://youtube.com/@NekovTalks" target="_blank" rel="noopener">YouTube</a>
-      <a href="https://open.spotify.com/show/0Z8nmqnYq5uEvV0f5uHyLe" target="_blank" rel="noopener">Spotify</a>
-      <a href="${c.base}/privacy/">${esc(f.privacy)}</a>
-      <a href="mailto:${f.email}">${f.email}</a>
-      ${tracking ? `<button type="button" class="linklike" data-consent-open>${esc(c.consent.settings)}</button>` : ''}
-    </p>
+    <span>© ${new Date().getFullYear()} ${esc(f.name)}</span> <span aria-hidden="true">·</span>
+    <a href="${c.base}/privacy/">${esc(f.privacy)}</a>
+    ${tracking ? `<span aria-hidden="true">·</span> <button type="button" class="linklike" data-consent-open>${esc(f.cookies)}</button>` : ''}
   </div>
 </footer>`;
 }
@@ -120,9 +114,9 @@ function footer(c, tracking) {
 function consentBlock(c) {
   const k = c.consent;
   const cfg = JSON.stringify({ ga4: process.env.GA4_ID || '', pixel: process.env.FB_PIXEL_ID || '' }).replace(/</g, '\\u003c');
-  return `<div class="consent-banner" id="consent-banner" role="region" aria-label="${esc(k.label)}" hidden>
+  return `<div class="consent-banner on-green" id="consent-banner" role="region" aria-label="${esc(k.label)}" hidden>
     <p>${esc(k.text)} <a href="${c.base}/privacy/">${esc(k.more)}</a></p>
-    <div><button type="button" class="btn btn--outline" data-consent="denied">${esc(k.decline)}</button> <button type="button" class="btn btn--brass" data-consent="granted">${esc(k.accept)}</button></div>
+    <div><button type="button" class="btn btn--line bt" data-consent="denied">${esc(k.decline)}</button> <button type="button" class="btn btn--sand bt" data-consent="granted">${esc(k.accept)}</button></div>
   </div>
   <script type="application/json" id="trk-config">${cfg}</script>
   <script src="/js/consent.js" defer></script>`;
@@ -140,6 +134,7 @@ ${body}
   </main>
   ${footer(c, tracking)}
   <script src="/js/site.js" defer></script>
+  <script src="/js/motion.js" defer></script>
   ${tracking ? consentBlock(c) : ''}
 </body>
 </html>

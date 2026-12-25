@@ -5,17 +5,12 @@ export const bg = {
   skip: 'Към съдържанието',
   nav: {
     brand: 'Николай Неков',
-    links: [
-      ['Услуги', '/services/'],
-      ['Казуси', '/#cases'],
-      ['Как работя', '/#process'],
-      ['За мен', '/#about'],
-      ['Контакт', '/#contact'],
-    ],
-    cta: 'Запази среща →',
+    links: [['За мен', '#about'], ['Резултати', '#results'], ['Услуги', '#ways'], ['Менторство', '#mentoring']],
+    other: 'English',
+    cta: 'Запазете разговор',
     menu: 'Меню',
     menuLabel: 'Отвори менюто',
-    langLabel: 'Език',
+    langLabel: 'Switch to English',
   },
   meta: {
     title: 'Николай Неков – Venture builder и бизнес консултант',
@@ -250,8 +245,9 @@ export const bg = {
     settings: 'Настройки за бисквитки',
   },
   footer: {
-    copy: '© 2026 Николай Неков',
+    name: 'Николай Неков',
     privacy: 'Поверителност',
+    cookies: 'Бисквитки',
     email: 'hello@nekov.com',
   },
 };

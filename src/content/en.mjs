@@ -6,17 +6,12 @@ export const en = {
   skip: 'Skip to content',
   nav: {
     brand: 'Nikolay Nekov',
-    links: [
-      ['Services', '/en/services/'],
-      ['Case studies', '/en/#cases'],
-      ['How I work', '/en/#process'],
-      ['About', '/en/#about'],
-      ['Contact', '/en/#contact'],
-    ],
-    cta: 'Book a meeting →',
+    links: [['About', '#about'], ['Results', '#results'], ['Services', '#ways'], ['Mentoring', '#mentoring']],
+    other: 'БГ',
+    cta: 'Book a call',
     menu: 'Menu',
     menuLabel: 'Open the menu',
-    langLabel: 'Language',
+    langLabel: 'БГ',
   },
   meta: {
     title: 'Nikolay Nekov – Venture builder and business consultant',
@@ -248,8 +243,9 @@ export const en = {
     settings: 'Cookie settings',
   },
   footer: {
-    copy: '© 2026 Nikolay Nekov',
+    name: 'Nikolay Nekov',
     privacy: 'Privacy',
+    cookies: 'Cookies',
     email: 'hello@nekov.com',
   },
 };
