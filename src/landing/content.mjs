@@ -7,12 +7,12 @@ import { FACTS } from '../content/facts.mjs';
 // One switch for all three pages: set JANUARY_FILLED=true (or change the default) when the place is taken.
 export const JANUARY_FILLED = process.env.JANUARY_FILLED === 'true';
 
-// Waiting on the owner. While false, the item is hidden in production (or replaced by its fallback)
+// All confirmed by the owner on 25 Dec 2026. While false, the item is hidden in production (or replaced by its fallback)
 // and shown on previews as a marked draft.
 export const APPROVED = {
-  faqRastezh: false, // the /rastezh/ questions and answers are a draft
-  partners: false, // /start/: "за изпълнението има партньори"
-  companyPromises: false, // /kompanii/: confidentiality agreement and named team
+  faqRastezh: true, // the /rastezh/ questions and answers are a draft
+  partners: true, // /start/: "за изпълнението има партньори"
+  companyPromises: true, // /kompanii/: confidentiality agreement and named team
   // the same claims as on the homepage: confirm them in src/content/facts.mjs only
   karavaniGrowth: FACTS.karavaniGrowth.confirmed,
   fixed: FACTS.fixedNet.confirmed,

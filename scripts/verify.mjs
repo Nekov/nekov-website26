@@ -238,7 +238,11 @@ check('tracking: ENABLE_TRACKING=true is ignored outside production', !readFileS
   check('landing: in the sitemap, without language alternates', LP.every((p) => readFileSync('dist-verify-prod/sitemap.xml', 'utf8').includes(`<loc>https://www.nekov.com/${p}/</loc>`)) && !readFileSync('dist-verify-prod/sitemap.xml', 'utf8').includes('/en/rastezh'));
   check('landing: no empty placeholders', LP.every((p) => !/\[___|class="ph"/.test(page('dist-verify-prod', p))));
   check('landing: 360 € on /rastezh and /start, no price at all on /kompanii', page('dist-verify-prod', 'rastezh').includes('360 €') && page('dist-verify-prod', 'start').includes('360 €') && !/€/.test(page('dist-verify-prod', 'kompanii')));
-  check('landing: unapproved material is absent in production and tagged on previews', LP.every((p) => !page('dist-verify-prod', p).includes('lp-draft')) && !/4,5x|бивш Senior|преди да споделите детайлите|има партньори|Познавате ли моя/.test(LP.map((p) => page('dist-verify-prod', p)).join('')) && LP.every((p) => page('dist-verify-stg', p).includes('lp-draft')));
+  const { APPROVED } = await import('../src/landing/content.mjs');
+  const WORDS = { faqRastezh: 'Познавате ли моя', partners: 'има партньори', companyPromises: 'преди да споделите детайлите', karavaniGrowth: '2,7x', fixed: 'Fixed.net', lloydTitle: 'бивш Senior', clients: 'UniCredit' };
+  const waiting = Object.keys(APPROVED).filter((k) => !APPROVED[k]);
+  const prodPages = LP.map((p) => page('dist-verify-prod', p)).join('');
+  check('landing: unapproved material is absent in production and tagged on previews', !prodPages.includes('lp-draft') && waiting.every((k) => !prodPages.includes(WORDS[k])) && LP.map((p) => page('dist-verify-stg', p)).join('').includes('lp-draft') === waiting.length > 0);
   build({ SITE_ENV: '', VERCEL_ENV: '', JANUARY_FILLED: 'true' }, 'dist-verify-full');
   check('landing: one setting switches all three pages to the waiting list', LP.every((p) => { const h = page('dist-verify-full', p); return h.includes('Януари е запълнен.') && !h.includes('1 място') && !h.includes('1 нов клиент'); }));
   check('landing: questions are readable without JavaScript and an email is offered', LP.every((p) => { const h = page('dist-verify-prod', p); return h.includes('class="lp-q"') && /<noscript>[^]*mailto:hello@nekov\.com/.test(h); }));

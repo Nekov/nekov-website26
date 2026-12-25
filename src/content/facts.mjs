@@ -7,9 +7,9 @@ export const FACTS = {
   fixedNet: { confirmed: true }, // -45%, +50%, +24%, +23% (owner, 25 Dec 2026)
   brands: { confirmed: true }, // UniCredit Bulbank, Telenor, SiteGround (owner, 25 Dec 2026); text only, no logos or links
   banking: { confirmed: true }, // "banks" in the industry answer; follows from UniCredit (brief §11)
-  academyAlumni: { confirmed: false }, // 9 Academy: over 500 alumni
-  unistart: { confirmed: false }, // 120+ people in UniStart and 120+ club events
-  lloydTitle: { confirmed: false }, // former Senior Manager at PayPal
+  academyAlumni: { confirmed: true }, // 9 Academy: over 500 alumni (owner, 25 Dec 2026)
+  unistart: { confirmed: true }, // 120+ people in UniStart and 120+ club events (owner, 25 Dec 2026)
+  lloydTitle: { confirmed: true }, // former Senior Manager at PayPal (owner, 25 Dec 2026)
 };
 
 /** 'ok' = confirmed, 'marked' = preview of an unconfirmed claim, 'fallback' = production. */
