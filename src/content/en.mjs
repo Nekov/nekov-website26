@@ -109,6 +109,7 @@ export const en = {
     meta: { title: 'Enquiry received – Nikolay Nekov', description: 'Your enquiry has been received.' },
     h1: 'Thank you!',
     text: 'I have received your enquiry and will be in touch.',
+    reply: 'I reply within 3 days.',
     back: 'Back to the homepage →',
   },
   consent: {

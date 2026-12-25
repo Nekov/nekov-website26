@@ -29,6 +29,17 @@
       window.fbq('init', cfg.pixel);
       window.fbq('track', 'PageView');
     }
+    watchSections();
+  }
+
+  // How many visitors get as far as the results and the form (brief §1). Each counts once.
+  function watchSections() {
+    const seen = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      seen.unobserve(e.target);
+      track(e.target.id === 'results' ? 'view_results' : 'view_form');
+    }), { rootMargin: '0px 0px -30% 0px' });
+    document.querySelectorAll('#results, #contact').forEach((el) => seen.observe(el));
   }
 
   const track = (name, params) => {
@@ -53,6 +64,8 @@
   });
   document.addEventListener('submit', (e) => {
     const f = e.target;
+    if (f.id === 'contact-form') return; // counted below, only once it is really sent
     track(f.querySelector('[name=intent][value=session]') ? 'stripe_click' : 'form_submit', { location: (f.closest('[id]') || {}).id || 'page' });
   });
+  window.addEventListener('form:sent', () => track('form_submit', { location: 'contact' }));
 })();

@@ -5,7 +5,7 @@ import { formTarget } from '../forms.mjs';
 export function contact(c, source = '/') {
   const k = c.contact, f = k.fields;
   const subject = c.lang === 'en' ? 'New enquiry from nekov.com' : 'Ново запитване от nekov.com';
-  const target = formTarget({ subject, nextPath: `${c.base}/sent/` });
+  const target = formTarget({ subject: `${subject}: ${k.topics.other}`, nextPath: `${c.base}/sent/` });
   const field = (name, label, { type = 'text', required = false, autocomplete = 'off' } = {}) => `<label for="cf-${name}">${esc(label)}</label>
       <input id="cf-${name}" name="${name}" type="${type}" autocomplete="${autocomplete}" maxlength="200"${required ? ' required' : ''}>`;
   return `<section class="band band--forest on-green" id="contact" aria-labelledby="contact-h">

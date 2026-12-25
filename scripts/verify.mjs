@@ -89,6 +89,29 @@ console.log(`INFO  privacy text still a placeholder on: ${phPriv.join(', ') || '
   }
 }
 
+// ── Claims that are not confirmed, old links, availability (brief §11, §4, §6) ──
+{
+  const { FACTS } = await import('../src/content/facts.mjs');
+  const WORDING = {
+    karavaniGrowth: ['4,5x', '4.5x'], fixedNet: ['Fixed.net'], brands: ['UniCredit', 'Telenor', 'SiteGround'],
+    banking: ['банки', 'banking'], academyAlumni: ['Над 500', 'Over 500'], unistart: ['120+', 'Над 120', 'Over 120'],
+    lloydTitle: ['бивш Senior Manager', 'former Senior Manager'],
+  };
+  const open = Object.keys(FACTS).filter((k) => !FACTS[k].confirmed);
+  const texts = (dir) => walk(dir).filter((p) => /\.(html|txt)$/.test(p) && !/workshop|thankyou/.test(p)).map((p) => readFileSync(p, 'utf8')).join('\n');
+  const prodText = texts('dist-verify-prod');
+  const leaked = open.flatMap((k) => WORDING[k].filter((w) => prodText.includes(w)));
+  leaked.forEach((w) => console.log(`      unconfirmed in production: ${w}`));
+  check('launch gate: production shows no unconfirmed claim', leaked.length === 0 && !prodText.includes('class="unconfirmed"'));
+  const stgHomes = ['index.html', 'en/index.html'].map((p) => readFileSync(`dist-verify-stg/${p}`, 'utf8'));
+  check('staging: every unconfirmed claim is shown with a visible mark', stgHomes.every((h) => open.every((k) => h.includes(`data-fact="${k}"`))));
+  check('home: old anchors still land on a section', ['index.html', 'en/index.html'].every((p) => { const h = readFileSync(`dist-verify-prod/${p}`, 'utf8'); return ['cases', 'services', 'models', 'process', 'reviews', 'about', 'results', 'voices', 'ways', 'contact'].every((id) => h.includes(`id="${id}"`)); }));
+  const { home } = await import('../src/pages/home.mjs');
+  const { bg } = await import('../src/content/bg.mjs');
+  const full = home(bg, () => ''), none = home({ ...bg, availability: { hero: '', card: '' } }, () => '');
+  check('availability text disappears from both places when emptied', full.includes('1 място през януари') && !none.includes('1 място през януари') && !none.includes('Поемам 1 нов клиент през януари') && !none.includes('class="format__term"></p>'));
+}
+
 // ── Contact endpoint ──
 const { handleContact } = await import('../lib/contact.js');
 process.env.LEADS_DIR = 'dist-verify-leads';
@@ -109,6 +132,15 @@ check('contact: no [STAGING] prefix in production', sent[0] && !sent[0].body._su
 check('contact: email failure with alias set is an error, not a fake success', (await mock(ok, { FORMSUBMIT_ALIAS: 'abc123', LEADS_DIR: 'dist-verify-leads' }, async () => { throw new Error('down'); })).status === 502);
 check('contact: error when both email and storage fail', (await mock(ok, { FORMSUBMIT_ALIAS: 'abc123', LEADS_DIR: '/dev/null/x' }, async () => ({ ok: false, json: async () => ({}) }))).status === 502);
 check('contact: HTTP 200 with success:"false" (not activated) is NOT treated as delivered', (await mock(ok, { FORMSUBMIT_ALIAS: 'abc123', LEADS_DIR: '/dev/null/x' }, async () => ({ ok: true, json: async () => ({ success: 'false' }) }))).status === 502);
+sent.length = 0;
+const withCompany = await mock({ ...ok, company: 'Firma OOD' }, { FORMSUBMIT_ALIAS: 'abc123', LEADS_DIR: 'dist-verify-leads-co' });
+check('contact: company is stored and emailed, limited to 200 characters', withCompany.status === 303 && sent[0].body.company === 'Firma OOD' && readFileSync('dist-verify-leads-co/staging-leads.jsonl', 'utf8').includes('"company":"Firma OOD"'));
+sent.length = 0;
+await mock({ ...ok, company: 'x'.repeat(500) }, { FORMSUBMIT_ALIAS: 'abc123', LEADS_DIR: 'dist-verify-leads-co' });
+check('contact: long company name is cut', sent[0].body.company.length === 200);
+const enBad = await post({ ...ok, language: 'en', consent: '' });
+check('contact: errors and thank-you page follow the language of the form', (await enBad.text()).includes('Please agree') && (await post({ ...ok, language: 'en', topic: 'Project' })).headers.get('location') === '/en/sent/');
+execFileSync('rm', ['-rf', 'dist-verify-leads-co']);
 const same = { 'x-forwarded-for': '9.9.9.9' };
 let last; for (let i = 0; i < 7; i++) last = await post(ok, same);
 check('contact: rate limit returns 429', last.status === 429);
