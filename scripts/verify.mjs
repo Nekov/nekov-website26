@@ -40,11 +40,9 @@ const [prodHome] = withAlias({ SITE_ENV: 'production', VERCEL_ENV: 'production' 
 check('forms (production): no [STAGING] prefix, returns to nekov.com/sent/', !prodHome.includes('[STAGING]') && prodHome.includes('value="https://www.nekov.com/sent/"'));
 check('forms: no alias falls back to /api/contact/', readFileSync('dist-verify-stg/index.html', 'utf8').includes('action="/api/contact/"'));
 
-// ── Launch gate: production may not show placeholders (only the privacy text is still outstanding) ──
-const phLeft = ['', 'en/'].flatMap((l) => ['', 'services/', 'trainings/', 'sent/'].map((p) => `${l}${p}`)).filter((p) => /class="ph"/.test(readFileSync(`dist-verify-prod/${p}index.html`, 'utf8')));
-check('launch gate: no placeholders left on any page except /privacy/', phLeft.length === 0);
-const phPriv = ['privacy/', 'en/privacy/'].filter((p) => /class="ph"/.test(readFileSync(`dist-verify-prod/${p}index.html`, 'utf8')));
-console.log(`INFO  privacy text still a placeholder on: ${phPriv.join(', ') || 'none'}`);
+// ── Launch gate: production may not show placeholders ──
+const phLeft = ['', 'en/'].flatMap((l) => ['', 'services/', 'trainings/', 'privacy/', 'terms/', 'sent/'].map((p) => `${l}${p}`)).filter((p) => /class="(ph|dashed)"/.test(readFileSync(`dist-verify-prod/${p}index.html`, 'utf8')));
+check('launch gate: no placeholders left on any page', phLeft.length === 0);
 
 // ── SEO / AI discoverability ──
 {
@@ -112,7 +110,7 @@ console.log(`INFO  privacy text still a placeholder on: ${phPriv.join(', ') || '
   check('availability text disappears from both places when emptied', full.includes('1 място през януари') && !none.includes('1 място през януари') && !none.includes('Поемам 1 нов клиент през януари') && !none.includes('class="format__term"></p>'));
 }
 
-check('SEO: one h1 per page, no skipped heading levels, every image has alt and dimensions', ['', 'services/', 'trainings/', 'privacy/', 'sent/'].flatMap((p) => [p, `en/${p}`]).every((p) => {
+check('SEO: one h1 per page, no skipped heading levels, every image has alt and dimensions', ['', 'services/', 'trainings/', 'privacy/', 'terms/', 'sent/'].flatMap((p) => [p, `en/${p}`]).every((p) => {
   const h = readFileSync(`dist-verify-prod/${p}index.html`, 'utf8');
   const levels = [...h.matchAll(/<h([1-6])\b/g)].map((m) => Number(m[1]));
   const imgs = [...h.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]);
@@ -213,7 +211,7 @@ check('lang (production): redirect works, no X-Robots-Tag added', (() => { const
 check('lang (production): other requests untouched', mw(lreq('/services/', { 'accept-language': 'en' })) === undefined);
 
 // ── Bilingual structure ──
-const pairs = ['', 'services/', 'trainings/', 'privacy/', 'sent/'];
+const pairs = ['', 'services/', 'trainings/', 'privacy/', 'terms/', 'sent/'];
 check('both languages exist for every page', pairs.every((p) => existsSync(`dist-verify-stg/${p}index.html`) && existsSync(`dist-verify-stg/en/${p}index.html`)));
 check('bg pages: lang=bg and no Latin-only copy leaks in (h1 has Cyrillic)', pairs.every((p) => { const h = readFileSync(`dist-verify-stg/${p}index.html`, 'utf8'); const h1 = (h.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || ''; return /<html lang="bg">/.test(h) && /[А-я]/.test(h1.replace(/<[^>]+>/g, '')); }));
 check('en pages: lang=en and no Cyrillic in visible copy', pairs.every((p) => { const h = readFileSync(`dist-verify-stg/en/${p}index.html`, 'utf8'); const vis = h.replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/БГ/g, ''); return /<html lang="en">/.test(h) && !/[А-я]/.test(vis); }));

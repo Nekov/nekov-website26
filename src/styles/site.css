@@ -338,3 +338,10 @@ details[open]>p{animation:answer .24s cubic-bezier(.2,.7,.2,1)}
 @keyframes settle{from{transform:scale(1.07)}}
 @keyframes answer{from{opacity:0;transform:translateY(-6px)}}
 @media (prefers-reduced-motion:reduce){.hl>span,.hero-shot>img,details[open]>p{animation:none}.bt,.nl::after,summary::after,input,textarea{transition:none}.bt:hover,.bt:active{transform:none}}
+
+/* ── Privacy policy and terms ──────────────────────────────────────── */
+.legal h2{font-size:24px;line-height:1.25;margin:36px 0 10px}
+.legal p,.legal li{max-width:70ch;margin:0 0 10px}
+.legal ul{margin:0 0 14px;padding-left:22px}
+.legal a{overflow-wrap:anywhere}
+.legal__date{color:var(--muted);font-size:16px}

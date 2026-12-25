@@ -107,7 +107,8 @@ function footer(c, tracking) {
   return `<footer class="footer on-green">
   <div class="wrap footer__inner">
     <span>© ${new Date().getFullYear()} ${esc(f.name)}</span> <span aria-hidden="true">·</span>
-    <a href="${c.base}/privacy/">${esc(f.privacy)}</a>
+    <a href="${c.base}/privacy/">${esc(f.privacy)}</a> <span aria-hidden="true">·</span>
+    <a href="${c.base}/terms/">${esc(f.terms)}</a>
     ${tracking ? `<span aria-hidden="true">·</span> <button type="button" class="linklike" data-consent-open>${esc(f.cookies)}</button>` : ''}
   </div>
 </footer>`;

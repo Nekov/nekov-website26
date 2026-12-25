@@ -103,7 +103,6 @@ export const en = {
   privacy: {
     meta: { title: 'Privacy policy – Nikolay Nekov', description: 'Privacy policy of nekov.com.' },
     h1: 'Privacy policy',
-    body: '[The privacy policy text will be provided by Nikolay and approved by his legal adviser.]',
   },
   sent: {
     meta: { title: 'Enquiry received – Nikolay Nekov', description: 'Your enquiry has been received.' },
@@ -122,7 +121,7 @@ export const en = {
   },
   footer: {
     name: 'Nikolay Nekov',
-    privacy: 'Privacy',
+    privacy: 'Privacy', terms: 'Terms',
     cookies: 'Cookies',
     email: 'hello@nekov.com',
   },

@@ -12,7 +12,8 @@ import { en } from '../src/content/en.mjs';
 import { home } from '../src/pages/home.mjs';
 import { services } from '../src/pages/services.mjs';
 import { trainings } from '../src/pages/trainings.mjs';
-import { privacy, sent } from '../src/pages/simple.mjs';
+import { privacy, sent, terms } from '../src/pages/simple.mjs';
+import { LEGAL } from '../src/content/legal.mjs';
 import { apply } from '../src/pages/apply.mjs';
 import { applyBg } from '../src/apply/content.bg.mjs';
 import { applyEn } from '../src/apply/content.en.mjs';
@@ -45,6 +46,7 @@ const PAGES = [
   { path: '/services/', meta: (c) => c.services.meta, body: (c) => services(c, { stripeConfigured }), jsonld: 'services' },
   { path: '/trainings/', meta: (c) => c.trainings.meta, body: (c) => trainings(c, img) },
   { path: '/privacy/', meta: (c) => c.privacy.meta, body: (c) => privacy(c) },
+  { path: '/terms/', meta: (c) => LEGAL[c.lang].terms.meta, body: (c) => terms(c) },
   { path: '/sent/', meta: (c) => c.sent.meta, body: (c) => sent(c), noindex: true },
 ];
 const enPath = (p) => (p === '/' ? '/en/' : `/en${p}`);
@@ -63,7 +65,7 @@ for (const p of PAGES) {
       body: p.body(c),
     }));
   }
-  if (!p.noindex && p.path !== '/privacy/') sitemap.push(paths);
+  if (!p.noindex) sitemap.push(paths);
 }
 
 // ── Apply questionnaire: /apply/ and /apply/result/ in both languages ──

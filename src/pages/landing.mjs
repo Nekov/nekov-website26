@@ -162,6 +162,7 @@ ${form(page, c)}
 <footer class="lp-foot lp-green"><div class="lp-wrap">
   <a href="/">nekov.com</a>
   <a href="/privacy/">Поверителност</a>
+  <a href="/terms/">Общи условия</a>
   <!--cookies-->
   <a href="mailto:${EMAIL}">${EMAIL}</a>
 </div></footer>
