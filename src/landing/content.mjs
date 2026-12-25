@@ -32,7 +32,7 @@ const CASES = {
   karavani: {
     name: 'Karavani.bg', image: { name: 'karavani-stage', alt: 'Николай Неков представя Karavani.bg на сцена', pos: '60% 20%' },
     text: 'Маркетплейс за къмпинг и открит туризъм. Свързахме маркетинга и продукта в един процес и развихме страната на собствениците и на гостите.',
-    results: [['4,5x', 'ръст за година', 'karavaniGrowth'], ['245+', 'обекта'], ['150', 'собственици']],
+    results: [['2,7x', 'ръст за година', 'karavaniGrowth'], ['245+', 'обекта'], ['150', 'собственици']],
   },
   fixed: {
     name: 'Fixed.net', approval: 'fixed',
@@ -115,7 +115,7 @@ export const PAGES = {
       ],
       after: 'Рядко проблемът е само един. Въпросът е кой да се реши първи.',
     },
-    proof: { title: 'Резултати от реални проекти', cases: [CASES.karavani, CASES.fixed], quote: QUOTES.stoyanova },
+    proof: { title: 'Резултати от реални проекти', cases: [CASES.karavani, CASES.fixed], quote: QUOTES.alexandra },
     steps: {
       title: 'Не избирате пакет. Предлагам ви го аз.',
       items: [

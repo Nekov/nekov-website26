@@ -3,8 +3,8 @@
 import { isProduction } from '../../lib/env.js';
 
 export const FACTS = {
-  karavaniGrowth: { confirmed: false }, // 4,5x in a year
-  fixedNet: { confirmed: false }, // -45%, +50%, +24%, +23%
+  karavaniGrowth: { confirmed: true }, // 2,7x in a year (owner, 25 Dec 2026)
+  fixedNet: { confirmed: true }, // -45%, +50%, +24%, +23% (owner, 25 Dec 2026)
   brands: { confirmed: false }, // UniCredit Bulbank, Telenor, SiteGround
   banking: { confirmed: false }, // "banks" in the industry answer
   academyAlumni: { confirmed: false }, // 9 Academy: over 500 alumni
