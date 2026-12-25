@@ -112,6 +112,15 @@ console.log(`INFO  privacy text still a placeholder on: ${phPriv.join(', ') || '
   check('availability text disappears from both places when emptied', full.includes('1 място през януари') && !none.includes('1 място през януари') && !none.includes('Поемам 1 нов клиент през януари') && !none.includes('class="format__term"></p>'));
 }
 
+check('SEO: one h1 per page, no skipped heading levels, every image has alt and dimensions', ['', 'services/', 'trainings/', 'privacy/', 'sent/'].flatMap((p) => [p, `en/${p}`]).every((p) => {
+  const h = readFileSync(`dist-verify-prod/${p}index.html`, 'utf8');
+  const levels = [...h.matchAll(/<h([1-6])\b/g)].map((m) => Number(m[1]));
+  const imgs = [...h.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]);
+  const ok = levels.filter((l) => l === 1).length === 1 && levels.every((l, i) => i === 0 || l - levels[i - 1] <= 1) && imgs.every((i) => /\salt="/.test(i) && /\swidth="/.test(i) && /\sheight="/.test(i));
+  if (!ok) console.log(`      headings or images: /${p} ${levels.join('')}`);
+  return ok;
+}));
+
 // ── Contact endpoint ──
 const { handleContact } = await import('../lib/contact.js');
 process.env.LEADS_DIR = 'dist-verify-leads';
