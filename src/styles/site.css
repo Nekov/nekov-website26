@@ -114,7 +114,7 @@ section[id],article[id],div[id]{scroll-margin-top:72px}
 .names{display:flex;flex-wrap:wrap;gap:14px 44px;list-style:none;margin:0;padding:0;font-size:25px;font-weight:800;color:var(--names)}
 .names img{height:28px;width:auto;max-width:140px;object-fit:contain}
 .clients{display:flex;flex-wrap:wrap;gap:14px 36px;align-items:baseline;border-top:1px solid var(--border);padding-top:26px}
-.clients .names{gap:12px 32px;font-size:21px}
+.clients .names{gap:10px 28px;font-size:18px}
 
 /* ── About ─────────────────────────────────────────────────────────── */
 .about{display:grid;grid-template-columns:minmax(0,380fr) minmax(0,540fr);gap:64px;align-items:center}
@@ -284,7 +284,7 @@ section[id],article[id],div[id]{scroll-margin-top:72px}
   .press{padding-block:30px}
   .press .wrap{justify-content:center}
   .names{justify-content:center;font-size:21px}
-  .clients .names{justify-content:flex-start;font-size:19px}
+  .clients .names{justify-content:flex-start;font-size:17px}
   .about{gap:30px}
   .about>img{height:400px}
   .results{gap:44px}

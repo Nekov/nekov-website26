@@ -78,8 +78,8 @@ function results(c, img) {
       ${statList(f.stats, 'stats stats--2')}
     </article>`, '');
   const clients = r.clients.map((n) => {
-    if (!r.unconfirmedClients.includes(n)) return `<li>${logo('clients', n)}</li>`;
-    return pick('brands', `<li>${mark(c, 'brands', logo('clients', n))}</li>`, '');
+    if (!r.unconfirmedClients.includes(n)) return `<li>${esc(n)}</li>`;
+    return pick('brands', `<li>${mark(c, 'brands', esc(n))}</li>`, '');
   }).join('');
   const project = (key, p, cls = '') => `<article>
         ${img(key, { alt: p.alt, sizes: '(max-width: 860px) 100vw, 520px', cls })}

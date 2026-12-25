@@ -102,7 +102,7 @@ section[id]{scroll-margin-top:64px}
 .lp-figures span:last-child{font-size:16px;line-height:1.4;color:var(--muted)}
 .lp-names{border-top:1px solid var(--border);margin-top:44px;padding-top:24px;display:flex;flex-wrap:wrap;gap:14px 32px;align-items:baseline}
 .lp-sec .lp-names h3{font-size:17px;font-weight:600;letter-spacing:0;color:var(--muted)}
-.lp-names ul{font-size:20px}
+.lp-names ul{font-size:17px}
 
 .lp-quote{display:grid;gap:24px}
 .lp-quote blockquote{font-size:25px;font-weight:600;line-height:1.28;letter-spacing:-.01em;text-wrap:balance}
