@@ -42,7 +42,7 @@ function hero(c, img) {
       </div>
       <p class="hero__note">${availability}${esc(h.note)}</p>
     </div>
-    <div class="frame">${img('nekov-workshop', { alt: h.imgAlt, sizes: '(max-width: 860px) 100vw, 520px', eager: true, cls: '' })}</div>
+    <div class="hero-shot">${img('nekov-workshop', { alt: h.imgAlt, sizes: '(max-width: 860px) 100vw, 520px', eager: true, cls: '' })}</div>
   </div>
   <div class="figures"><div class="wrap"><dl>${figures.map(([n, l]) => `<div><dt>${esc(n)}</dt><dd>${l}</dd></div>`).join('')}</dl></div></div>
 </section>`;

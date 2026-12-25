@@ -1,5 +1,5 @@
 // Responsive WebP variants for the images used by the new pages. Originals stay in /images/.
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
 
@@ -15,6 +15,12 @@ const SOURCES = {
   'jaya-website': 'jaya-website.png',
   'utopia-forest': 'utopia-forest-loyalty.png',
   'alexandra-algafari': 'alexandra-algafari.jpeg',
+  'nekov-workshop': 'nekov-workshop.jpg',
+  'nekov-microphone': 'nekov-microphone.jpg',
+  'nekov-explains': 'nekov-explains.jpg',
+  'karavani-stage': 'karavani-stage.jpg',
+  'nikolay-smile': 'nikolay-smile.jpeg',
+  'nikolay-light': 'nikolay-light.jpeg', // GTMF8381, used on /kompanii once the file is added
 };
 
 export async function buildImages(root, out) {
@@ -22,6 +28,7 @@ export async function buildImages(root, out) {
   const manifest = {};
   for (const [name, file] of Object.entries(SOURCES)) {
     const src = join(root, 'images', file);
+    if (!existsSync(src)) continue;
     const { width, height } = await sharp(src).metadata();
     const widths = WIDTHS.filter((w) => w < width).concat(Math.min(width, 1200)).filter((w, i, a) => a.indexOf(w) === i);
     for (const w of widths) {

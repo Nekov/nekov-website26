@@ -57,6 +57,11 @@
     if (e.target.closest('[data-consent-open]')) { show(); return; }
     const a = e.target.closest('a');
     if (!a) return;
+    // Landing pages report their own events (js/landing/client.js); Meta must only get lead events there.
+    if (document.querySelector('.lp-form')) {
+      if (a.href.includes('calendly.com') && loaded && window.gtag) window.gtag('event', 'calendly_click', { page: location.pathname });
+      return;
+    }
     const where = (a.closest('[id]') || {}).id || 'page';
     if (a.href.includes('calendly.com')) track('calendly_click', { location: where });
     else if (a.href.includes('buy.stripe.com')) track('stripe_click', { location: where });
@@ -65,6 +70,7 @@
   document.addEventListener('submit', (e) => {
     const f = e.target;
     if (f.id === 'contact-form') return; // counted below, only once it is really sent
+    if (f.classList.contains('lp-form')) return;
     track(f.querySelector('[name=intent][value=session]') ? 'stripe_click' : 'form_submit', { location: (f.closest('[id]') || {}).id || 'page' });
   });
   window.addEventListener('form:sent', () => track('form_submit', { location: 'contact' }));

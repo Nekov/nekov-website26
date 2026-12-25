@@ -74,11 +74,12 @@ function head({ c, page, prod, site }) {
   <meta property="og:locale" content="${c.lang === 'en' ? 'en_US' : 'bg_BG'}">
   ${prod && page.canonical ? `<meta property="og:url" content="${site}${page.canonical}">` : ''}
   ${prod && page.jsonld ? jsonld(c, site, page.jsonld) : ''}
-  <link rel="preload" href="/fonts/sofia-sans-${c.lang === 'bg' ? 'cyrillic' : 'latin'}-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  ${prod && page.ld ? `<script type="application/ld+json">${JSON.stringify(page.ld).replace(/</g, '\\u003c')}</script>` : ''}
+  ${(page.fonts || [`sofia-sans-${c.lang === 'bg' ? 'cyrillic' : 'latin'}-wght-normal.woff2`]).map((f) => `<link rel="preload" href="/fonts/${f}" as="font" type="font/woff2" crossorigin>`).join('\n  ')}
   <script>document.documentElement.classList.add('js')</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/css/site.css">
-  <link rel="stylesheet" href="/css/motion.css">
+  ${page.standalone ? '' : '<link rel="stylesheet" href="/css/site.css">'}
+  ${page.stylesheet ? `<link rel="stylesheet" href="${page.stylesheet}">` : ''}
 </head>`;
 }
 
@@ -130,13 +131,13 @@ export function layout({ c, page, body, prod, site, tracking = false }) {
 ${head({ c, page, prod, site })}
 <body>
   <a class="skip" href="#main">${esc(c.skip)}</a>
-  ${nav(c, page)}
+  ${page.bare ? '' : nav(c, page)}
   <main id="main">
 ${body}
   </main>
-  ${footer(c, tracking)}
+  ${page.bare ? '' : footer(c, tracking)}
   <script src="/js/site.js" defer></script>
-  <script src="/js/motion.js" defer></script>
+  ${page.bare ? '' : '<script src="/js/motion.js" defer></script>'}
   ${tracking ? consentBlock(c) : ''}
 </body>
 </html>

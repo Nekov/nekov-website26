@@ -121,12 +121,26 @@ check('SEO: one h1 per page, no skipped heading levels, every image has alt and 
   return ok;
 }));
 
-check('bg pages address the reader with "вие", not "ти"', ['', 'services/', 'trainings/', 'sent/'].every((p) => {
+check('bg pages address the reader with "вие", not "ти"', ['', 'services/', 'trainings/', 'sent/', 'rastezh/', 'kompanii/'].every((p) => {
   const vis = readFileSync(`dist-verify-prod/${p}index.html`, 'utf8').replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/„[^“"]*[“"]/g, '').replace(/<[^>]*?(?:alt|aria-label)="([^"]*)"[^>]*>/g, ' $1 ').replace(/<[^>]+>/g, ' ');
   const hit = vis.match(/(?<![а-я])(ти|теб|твой|твоя|твоето|твоите|си ли|Опиши|Заяви|Запази|Продължи|Разкажи|[а-я]+(аш|еш|иш|яш))(?![а-я])/i);
   if (hit) console.log(`      "ти" form on /${p}: …${vis.slice(Math.max(0, hit.index - 40), hit.index + 30).replace(/\s+/g, ' ')}…`);
   return !hit;
 }));
+
+// ── Apply questionnaire ──
+check('apply pages stay off the live site until APPLY_LIVE=true', !existsSync('dist-verify-prod/apply/index.html') && !existsSync('dist-verify-prod/en/apply/index.html'));
+build({ SITE_ENV: 'production', VERCEL_ENV: '', APPLY_LIVE: 'true' }, 'dist-verify-apply');
+{
+  const pages = ['apply/', 'en/apply/', 'apply/result/', 'en/apply/result/'];
+  check('apply pages exist in both languages (questionnaire and result)', pages.every((p) => existsSync(`dist-verify-apply/${p}index.html`)));
+  check('apply pages are noindex even in production, and are not in the sitemap', pages.every((p) => /noindex/.test(readFileSync(`dist-verify-apply/${p}index.html`, 'utf8'))) && !/\/apply/.test(readFileSync('dist-verify-apply/sitemap.xml', 'utf8')) && !/\/apply/.test(readFileSync('dist-verify-apply/llms.txt', 'utf8')));
+  check('apply browser modules are shipped and share the server config and validation', ['client.js', 'config.js', 'validate.js'].every((f) => existsSync(`dist-verify-apply/js/apply/${f}`)) && readFileSync('dist-verify-apply/js/apply/config.js', 'utf8') === readFileSync('lib/apply/config.js', 'utf8'));
+  check('no secrets reach the browser: apply pages and modules contain no service key, webhook or signing secret', ['apply/', 'en/apply/'].every((p) => !/SERVICE_ROLE|WEBHOOK|APPLY_SECRET|TURNSTILE_SECRET/.test(readFileSync(`dist-verify-apply/${p}index.html`, 'utf8') + readFileSync('dist-verify-apply/js/apply/client.js', 'utf8'))));
+  check('apply client never contains tier names', !/GREEN|YELLOW|\bRED\b/.test(readFileSync('dist-verify-apply/js/apply/client.js', 'utf8')));
+}
+
+check('no page loads the same script twice', walk('dist-verify-stg').filter((p) => p.endsWith('.html')).every((p) => { const src = [...readFileSync(p, 'utf8').matchAll(/<script[^>]*\ssrc="([^"]+)"/g)].map((m) => m[1]); return new Set(src).size === src.length; }));
 
 // ── Contact endpoint ──
 const { handleContact } = await import('../lib/contact.js');
@@ -215,6 +229,21 @@ const trk = readFileSync('dist-verify-trk/index.html', 'utf8');
 check('tracking: with ENABLE_TRACKING a banner + config + consent.js are present, and no third-party script loads before consent', trk.includes('id="consent-banner"') && trk.includes('G-TEST') && !/googletagmanager|connect\.facebook\.net/.test(trk) && existsSync('dist-verify-trk/js/consent.js'));
 build({ SITE_ENV: '', ENABLE_TRACKING: 'true', GA4_ID: 'G-TEST' }, 'dist-verify-trk2');
 check('tracking: ENABLE_TRACKING=true is ignored outside production', !readFileSync('dist-verify-trk2/index.html', 'utf8').includes('consent-banner'));
+
+// ── Landing pages ──
+{
+  const LP = ['rastezh', 'start', 'kompanii'];
+  const page = (dir, p) => readFileSync(`${dir}/${p}/index.html`, 'utf8');
+  check('landing: indexable in production with one H1, canonical and JSON-LD', LP.every((p) => { const h = page('dist-verify-prod', p); return !/noindex/.test(h) && (h.match(/<h1[ >]/g) || []).length === 1 && h.includes(`rel="canonical" href="https://www.nekov.com/${p}/"`) && h.includes('application/ld+json'); }));
+  check('landing: in the sitemap, without language alternates', LP.every((p) => readFileSync('dist-verify-prod/sitemap.xml', 'utf8').includes(`<loc>https://www.nekov.com/${p}/</loc>`)) && !readFileSync('dist-verify-prod/sitemap.xml', 'utf8').includes('/en/rastezh'));
+  check('landing: no empty placeholders', LP.every((p) => !/\[___|class="ph"/.test(page('dist-verify-prod', p))));
+  check('landing: 360 € on /rastezh and /start, no price at all on /kompanii', page('dist-verify-prod', 'rastezh').includes('360 €') && page('dist-verify-prod', 'start').includes('360 €') && !/€/.test(page('dist-verify-prod', 'kompanii')));
+  check('landing: unapproved material is absent in production and tagged on previews', LP.every((p) => !page('dist-verify-prod', p).includes('lp-draft')) && !/4,5x|Fixed\.net|бивш Senior|UniCredit|преди да споделите детайлите|има партньори|Познавате ли моя/.test(LP.map((p) => page('dist-verify-prod', p)).join('')) && LP.every((p) => page('dist-verify-stg', p).includes('lp-draft')));
+  build({ SITE_ENV: '', VERCEL_ENV: '', JANUARY_FILLED: 'true' }, 'dist-verify-full');
+  check('landing: one setting switches all three pages to the waiting list', LP.every((p) => { const h = page('dist-verify-full', p); return h.includes('Януари е запълнен.') && !h.includes('1 място') && !h.includes('1 нов клиент'); }));
+  check('landing: questions are readable without JavaScript and an email is offered', LP.every((p) => { const h = page('dist-verify-prod', p); return h.includes('class="lp-q"') && /<noscript>[^]*mailto:hello@nekov\.com/.test(h); }));
+  check('landing: no third-party script before consent', LP.every((p) => !EXTERNAL_TRACKING.test(page('dist-verify-trk', p)) && page('dist-verify-trk', p).includes('consent-banner')));
+}
 
 console.log(failed ? `\n${failed} check(s) FAILED` : '\nAll checks passed');
 process.exit(failed ? 1 : 0);
