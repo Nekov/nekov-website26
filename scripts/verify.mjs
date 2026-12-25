@@ -121,6 +121,13 @@ check('SEO: one h1 per page, no skipped heading levels, every image has alt and 
   return ok;
 }));
 
+check('bg pages address the reader with "вие", not "ти"', ['', 'services/', 'trainings/', 'sent/'].every((p) => {
+  const vis = readFileSync(`dist-verify-prod/${p}index.html`, 'utf8').replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/„[^“"]*[“"]/g, '').replace(/<[^>]*?(?:alt|aria-label)="([^"]*)"[^>]*>/g, ' $1 ').replace(/<[^>]+>/g, ' ');
+  const hit = vis.match(/(?<![а-я])(ти|теб|твой|твоя|твоето|твоите|си ли|Опиши|Заяви|Запази|Продължи|Разкажи|[а-я]+(аш|еш|иш|яш))(?![а-я])/i);
+  if (hit) console.log(`      "ти" form on /${p}: …${vis.slice(Math.max(0, hit.index - 40), hit.index + 30).replace(/\s+/g, ' ')}…`);
+  return !hit;
+}));
+
 // ── Contact endpoint ──
 const { handleContact } = await import('../lib/contact.js');
 process.env.LEADS_DIR = 'dist-verify-leads';
