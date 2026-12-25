@@ -73,8 +73,8 @@ function head({ c, page, prod, site }) {
   ${prod && page.canonical ? `<meta property="og:url" content="${site}${page.canonical}">` : ''}
   ${prod && page.jsonld ? jsonld(c, site, page.jsonld) : ''}
   ${prod && page.ld ? `<script type="application/ld+json">${JSON.stringify(page.ld).replace(/</g, '\\u003c')}</script>` : ''}
-  <link rel="preload" href="/fonts/source-serif-4-${c.lang === 'bg' ? 'cyrillic' : 'latin'}-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/inter-${c.lang === 'bg' ? 'cyrillic' : 'latin'}-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  ${page.fonts ? page.fonts.map((f) => `<link rel="preload" href="/fonts/${f}" as="font" type="font/woff2" crossorigin>`).join('\n  ') : `<link rel="preload" href="/fonts/source-serif-4-${c.lang === 'bg' ? 'cyrillic' : 'latin'}-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-${c.lang === 'bg' ? 'cyrillic' : 'latin'}-wght-normal.woff2" as="font" type="font/woff2" crossorigin>`}
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/site.css">
   ${page.stylesheet ? `<link rel="stylesheet" href="${page.stylesheet}">` : ''}

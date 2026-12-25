@@ -90,7 +90,7 @@ for (const slug of Object.keys(LANDING)) {
   const own = `/${slug}/`;
   const html = layout({
     c: bg, prod, site: SITE, tracking,
-    page: { meta: LANDING[slug].meta, canonical: own, bare: true, stylesheet: '/css/landing.css', ld: landingLd(slug, SITE) },
+    page: { meta: LANDING[slug].meta, canonical: own, bare: true, stylesheet: '/css/landing.css', fonts: ['sofia-sans-cyrillic-wght-normal.woff2', 'sofia-sans-latin-wght-normal.woff2'], ld: landingLd(slug, SITE) },
     body: landing(slug, img),
   });
   write(join(own, 'index.html'), html.replace('<!--cookies-->', tracking ? `<button type="button" class="linklike" data-consent-open>${bg.consent.settings}</button>` : ''));
@@ -100,6 +100,7 @@ mkdirSync(join(out, 'js/landing'), { recursive: true });
 cpSync(join(root, 'src/landing/client.js'), join(out, 'js/landing/client.js'));
 cpSync(join(root, 'lib/leads/config.js'), join(out, 'js/landing/config.js'));
 mkdirSync(join(out, 'css'), { recursive: true });
+cpSync(join(root, 'src/motion.js'), join(out, 'js/motion.js'));
 cpSync(join(root, 'src/styles/landing.css'), join(out, 'css/landing.css'));
 
 // Open Graph image: the hero portrait at 1200x630.

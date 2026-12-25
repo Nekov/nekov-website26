@@ -150,6 +150,19 @@ check('tracking: with ENABLE_TRACKING a banner + config + consent.js are present
 build({ SITE_ENV: '', ENABLE_TRACKING: 'true', GA4_ID: 'G-TEST' }, 'dist-verify-trk2');
 check('tracking: ENABLE_TRACKING=true is ignored outside production', !readFileSync('dist-verify-trk2/index.html', 'utf8').includes('consent-banner'));
 
+// ── Local files: no page may point at an image, font, style or script that is not in the build ──
+for (const dir of ['dist-verify-prod', 'dist-verify-stg']) {
+  const gone = new Set();
+  const need = (u, from) => { const p = u.split(/[?#]/)[0]; if (p.startsWith('/') && !p.startsWith('//') && /\.[a-z0-9]+$/i.test(p) && !existsSync(join(dir, decodeURIComponent(p)))) gone.add(`${p} (${from})`); };
+  for (const f of walk(dir).filter((p) => /\.(html|css)$/.test(p) && !/workshop|thankyou/.test(p))) {
+    const s = readFileSync(f, 'utf8');
+    for (const m of s.matchAll(/(?:src|href)="([^"]+)"/g)) need(m[1], f);
+    for (const m of s.matchAll(/srcset="([^"]+)"/g)) m[1].split(',').forEach((x) => need(x.trim().split(' ')[0], f));
+    for (const m of s.matchAll(/url\(['"]?([^'")]+)/g)) need(m[1], f);
+  }
+  check(`${dir}: every local image, font, style and script exists${gone.size ? `: missing ${[...gone].slice(0, 5).join(', ')}` : ''}`, gone.size === 0);
+}
+
 // ── Landing pages ──
 {
   const LP = ['rastezh', 'start', 'kompanii'];
@@ -158,7 +171,7 @@ check('tracking: ENABLE_TRACKING=true is ignored outside production', !readFileS
   check('landing: in the sitemap, without language alternates', LP.every((p) => readFileSync('dist-verify-prod/sitemap.xml', 'utf8').includes(`<loc>https://www.nekov.com/${p}/</loc>`)) && !readFileSync('dist-verify-prod/sitemap.xml', 'utf8').includes('/en/rastezh'));
   check('landing: no empty placeholders', LP.every((p) => !/\[___|class="ph"/.test(page('dist-verify-prod', p))));
   check('landing: 360 € on /rastezh and /start, no price at all on /kompanii', page('dist-verify-prod', 'rastezh').includes('360 €') && page('dist-verify-prod', 'start').includes('360 €') && !/€/.test(page('dist-verify-prod', 'kompanii')));
-  check('landing: unapproved material is absent in production and tagged on previews', LP.every((p) => !page('dist-verify-prod', p).includes('lp-draft')) && !/Karavani|Подписваме споразумение|има партньори|Кой формат е за моя/.test(LP.map((p) => page('dist-verify-prod', p)).join('')) && LP.every((p) => page('dist-verify-stg', p).includes('lp-draft')));
+  check('landing: unapproved material is absent in production and tagged on previews', LP.every((p) => !page('dist-verify-prod', p).includes('lp-draft')) && !/4,5x|Fixed\.net|бивш Senior|UniCredit|преди да споделите детайлите|има партньори|Познавате ли моя/.test(LP.map((p) => page('dist-verify-prod', p)).join('')) && LP.every((p) => page('dist-verify-stg', p).includes('lp-draft')));
   build({ SITE_ENV: '', VERCEL_ENV: '', JANUARY_FILLED: 'true' }, 'dist-verify-full');
   check('landing: one setting switches all three pages to the waiting list', LP.every((p) => { const h = page('dist-verify-full', p); return h.includes('Януари е запълнен.') && !h.includes('1 място') && !h.includes('1 нов клиент'); }));
   check('landing: questions are readable without JavaScript and an email is offered', LP.every((p) => { const h = page('dist-verify-prod', p); return h.includes('class="lp-q"') && /<noscript>[^]*mailto:hello@nekov\.com/.test(h); }));

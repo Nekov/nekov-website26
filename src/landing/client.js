@@ -182,14 +182,6 @@ const watch = new IntersectionObserver((entries) => {
 });
 [document.getElementById('first'), document.getElementById('forma')].forEach((el) => watch.observe(el));
 
-// Sections fade in once. Without this script they are simply visible.
-const reveal = new IntersectionObserver((entries) => {
-  for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-in'); reveal.unobserve(e.target); }
-}, { rootMargin: '0px 0px -40px' });
-document.querySelectorAll('.reveal').forEach((el) => {
-  if (el.getBoundingClientRect().top > innerHeight) { el.classList.add('will-reveal'); reveal.observe(el); }
-});
-
 form.hidden = false;
 for (const [name, value] of Object.entries(answers)) {
   const radio = form.querySelector(`input[type=radio][name="${name}"][value="${CSS.escape(value)}"]`);

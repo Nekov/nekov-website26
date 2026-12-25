@@ -12,6 +12,10 @@ const SOURCES = {
   'jaya-website': 'jaya-website.png',
   'utopia-forest': 'utopia-forest-loyalty.png',
   'alexandra-algafari': 'alexandra-algafari.jpeg',
+  'nekov-workshop': 'nekov-workshop.jpg',
+  'nekov-microphone': 'nekov-microphone.jpg',
+  'nekov-explains': 'nekov-explains.jpg',
+  'karavani-stage': 'karavani-stage.jpg',
   'nikolay-smile': 'nikolay-smile.jpeg',
   'nikolay-light': 'nikolay-light.jpeg', // GTMF8381, used on /kompanii once the file is added
 };
