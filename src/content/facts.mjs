@@ -1,0 +1,22 @@
+// Claims from the design that are not confirmed yet (brief §11). Previews show them with a visible mark;
+// production shows the fallback. To confirm one, change `confirmed` to true. Nothing else.
+import { isProduction } from '../../lib/env.js';
+
+export const FACTS = {
+  karavaniGrowth: { confirmed: false }, // 4,5x in a year
+  fixedNet: { confirmed: false }, // -45%, +50%, +24%, +23%
+  brands: { confirmed: false }, // UniCredit Bulbank, Telenor, SiteGround
+  banking: { confirmed: false }, // "banks" in the industry answer
+  academyAlumni: { confirmed: false }, // 9 Academy: over 500 alumni
+  unistart: { confirmed: false }, // 120+ people in UniStart and 120+ club events
+  lloydTitle: { confirmed: false }, // former Senior Manager at PayPal
+};
+
+/** 'ok' = confirmed, 'marked' = preview of an unconfirmed claim, 'fallback' = production. */
+export function factState(key, env = process.env) {
+  if (FACTS[key].confirmed) return 'ok';
+  return isProduction(env) ? 'fallback' : 'marked';
+}
+
+/** Picks the claim or its fallback. */
+export const pick = (key, claim, fallback) => (factState(key) === 'fallback' ? fallback : claim);

@@ -61,6 +61,34 @@ console.log(`INFO  privacy text still a placeholder on: ${phPriv.join(', ') || '
   check('sitemap entries carry lastmod', /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/.test(readFileSync('dist-verify-prod/sitemap.xml', 'utf8')));
 }
 
+// ── Every local file the built pages point at exists ──
+{
+  const missing = (dir) => {
+    const bad = new Set();
+    for (const file of walk(dir).filter((p) => /\.(html|css)$/.test(p))) {
+      const text = readFileSync(file, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+      const refs = [
+        ...[...text.matchAll(/\s(?:src|poster)="([^"]+)"/g)].map((m) => m[1]),
+        ...[...text.matchAll(/\ssrcset="([^"]+)"/g)].flatMap((m) => m[1].split(',').map((x) => x.trim().split(/\s+/)[0])),
+        ...[...text.matchAll(/<link\b[^>]*\brel="(?:stylesheet|preload|icon|apple-touch-icon)"[^>]*>/g)].map((m) => (m[0].match(/\bhref="([^"]+)"/) || [])[1]),
+        ...[...text.matchAll(/<meta\s+(?:property|name)="(?:og|twitter):image"\s+content="https:\/\/www\.nekov\.com([^"]+)"/g)].map((m) => m[1]),
+        ...[...text.matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/g)].map((m) => m[1]),
+      ];
+      for (const ref of refs.filter(Boolean)) {
+        if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(ref)) continue;
+        const clean = decodeURIComponent(ref.split(/[?#]/)[0]);
+        if (clean && !existsSync(clean.startsWith('/') ? join(dir, clean) : join(file, '..', clean))) bad.add(`${file.slice(dir.length + 1)} -> ${ref}`);
+      }
+    }
+    return [...bad];
+  };
+  for (const dir of ['dist-verify-stg', 'dist-verify-prod']) {
+    const bad = missing(dir);
+    bad.forEach((b) => console.log(`      missing: ${b}`));
+    check(`${dir.endsWith('prod') ? 'production' : 'staging'}: every src, srcset, url() and asset link points at an existing file`, bad.length === 0);
+  }
+}
+
 // ── Contact endpoint ──
 const { handleContact } = await import('../lib/contact.js');
 process.env.LEADS_DIR = 'dist-verify-leads';
@@ -125,7 +153,7 @@ check('lang (production): other requests untouched', mw(lreq('/services/', { 'ac
 // ── Bilingual structure ──
 const pairs = ['', 'services/', 'trainings/', 'privacy/', 'sent/'];
 check('both languages exist for every page', pairs.every((p) => existsSync(`dist-verify-stg/${p}index.html`) && existsSync(`dist-verify-stg/en/${p}index.html`)));
-check('bg pages: lang=bg and no Latin-only copy leaks in (h1 has Cyrillic)', pairs.every((p) => { const h = readFileSync(`dist-verify-stg/${p}index.html`, 'utf8'); return /<html lang="bg">/.test(h) && /<h1[^>]*>[^<]*[А-я]/.test(h); }));
+check('bg pages: lang=bg and no Latin-only copy leaks in (h1 has Cyrillic)', pairs.every((p) => { const h = readFileSync(`dist-verify-stg/${p}index.html`, 'utf8'); const h1 = (h.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || ''; return /<html lang="bg">/.test(h) && /[А-я]/.test(h1.replace(/<[^>]+>/g, '')); }));
 check('en pages: lang=en and no Cyrillic in visible copy', pairs.every((p) => { const h = readFileSync(`dist-verify-stg/en/${p}index.html`, 'utf8'); const vis = h.replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/БГ/g, ''); return /<html lang="en">/.test(h) && !/[А-я]/.test(vis); }));
 check('language switch links to the equivalent page (not #)', (() => { const h = readFileSync('dist-verify-stg/services/index.html', 'utf8'); return h.includes('href="/en/services/" data-lang="en"') && !/data-lang="en"[^>]*href="#"/.test(h); })());
 const prodHtml = readFileSync('dist-verify-prod/index.html', 'utf8');

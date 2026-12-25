@@ -1,3 +1,5 @@
+import { faqItems } from './pages/home.mjs';
+
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
 export const CALENDLY = process.env.NEXT_PUBLIC_CALENDLY_URL || 'https://calendly.com/nekov/nekov-s-week';
@@ -22,17 +24,17 @@ function jsonld(c, site, kind) {
   const person = {
     '@type': 'Person', '@id': `${site}/#person`, name: 'Николай Неков', alternateName: 'Nikolay Nekov', url: `${site}/`,
     image: `${site}/img/og.jpg`,
-    jobTitle: c.lang === 'en' ? 'Venture builder and business consultant' : 'Venture builder и бизнес консултант',
+    jobTitle: c.lang === 'en' ? 'Business consultant' : 'Бизнес консултант',
     description: c.meta.description,
-    knowsAbout: c.pillars.items.map((i) => i.title),
+    knowsAbout: c.lang === 'en' ? ['Growth', 'Digital products', 'Marketplaces', 'Loyalty programmes', 'Gamification'] : ['Растеж', 'Дигитални продукти', 'Маркетплейси', 'Програми за лоялност', 'Геймификация'],
     sameAs: SAME_AS,
   };
-  const service = { '@type': 'ProfessionalService', '@id': `${site}/#service`, name: 'Nikolay Nekov', url: `${site}/`, founder: { '@id': `${site}/#person` }, sameAs: SAME_AS, areaServed: 'BG' };
+  const service = { '@type': 'ProfessionalService', '@id': `${site}/#service`, name: 'Nikolay Nekov', url: `${site}/`, founder: { '@id': `${site}/#person` }, sameAs: SAME_AS, areaServed: ['BG', 'Worldwide'] };
   const graph = [person, service];
   if (kind === 'home') {
     graph.push({
       '@type': 'FAQPage',
-      mainEntity: c.faq.items.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+      mainEntity: faqItems(c).map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
     });
   }
   if (kind === 'services') {
@@ -88,7 +90,7 @@ function nav(c, page) {
   const other = c.lang === 'bg' ? 'en' : 'bg';
   return `<header class="nav on-green">
   <div class="wrap nav__inner">
-    <a class="nav__brand" href="${home}"><img src="/logo-line-on-green.svg" alt="${esc(n.brand)}" width="207" height="40"></a>
+    <a class="nav__brand" href="${home}"><img src="/images/logo/logo-line-on-green.svg" alt="${esc(n.brand)}" width="207" height="40"></a>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-panel" aria-label="${esc(n.menuLabel)}">${esc(n.menu)}</button>
     <div class="nav__panel" id="nav-panel">
       <nav aria-label="${esc(n.brand)}"><ul class="nav__links">${items}</ul></nav>

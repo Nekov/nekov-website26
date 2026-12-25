@@ -61,8 +61,8 @@ for (const p of PAGES) {
   if (!p.noindex && p.path !== '/privacy/') sitemap.push(paths);
 }
 
-// Open Graph image: the hero portrait at 1200x630.
-await sharp(join(root, 'images/nikolay-hero.jpeg')).resize(1200, 630, { fit: 'cover', position: 'attention' }).jpeg({ quality: 82 }).toFile(join(out, 'img/og.jpg'));
+// Open Graph image: the hero photo at 1200x630.
+await sharp(join(root, 'images/nekov-workshop.jpg')).resize(1200, 630, { fit: 'cover', position: 'attention' }).jpeg({ quality: 82 }).toFile(join(out, 'img/og.jpg'));
 
 cpSync(join(root, 'src/fonts'), join(out, 'fonts'), { recursive: true });
 mkdirSync(join(out, 'css'), { recursive: true });
@@ -70,7 +70,6 @@ mkdirSync(join(out, 'js'), { recursive: true });
 cpSync(join(root, 'src/styles/site.css'), join(out, 'css/site.css'));
 cpSync(join(root, 'src/motion.css'), join(out, 'css/motion.css'));
 cpSync(join(root, 'src/motion.js'), join(out, 'js/motion.js'));
-cpSync(join(root, 'src/logo-line-on-green.svg'), join(out, 'logo-line-on-green.svg'));
 cpSync(join(root, 'src/site.js'), join(out, 'js/site.js'));
 cpSync(join(root, 'src/favicon.svg'), join(out, 'favicon.svg'));
 if (tracking) cpSync(join(root, 'src/consent.js'), join(out, 'js/consent.js'));

@@ -1,288 +1,198 @@
+// Home page, ten sections (brief §4). Copy comes from the content files; claims that are not yet
+// confirmed go through facts.mjs.
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CALENDLY, esc, t } from '../layout.mjs';
-import { formTarget } from '../forms.mjs';
+import { esc } from '../layout.mjs';
+import { factState, pick } from '../content/facts.mjs';
+import { contact } from './contact.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-// Feature flags. The availability card stays off until Nikolay confirms it is true.
-const FLAGS = { availabilityCard: false };
+/** Wraps a claim that is not confirmed yet. `html` must already be escaped. */
+const mark = (c, key, html) => (factState(key) === 'marked'
+  ? `<span class="unconfirmed" data-fact="${key}">${html}<sup>${c.lang === 'en' ? 'unconfirmed' : 'непотвърдено'}</sup></span>`
+  : html);
 
-const list = (items, cls = '') => `<ul class="${cls}">${items.map((i) => `<li>${t(i)}</li>`).join('')}</ul>`;
+// Names are decorative proof, never links. A name renders as text until its logo file exists.
+const slug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const logo = (dir, name) => {
+  const file = slug(name);
+  const ext = file && ['svg', 'png', 'webp'].find((e) => existsSync(join(ROOT, 'images', dir, `${file}.${e}`)));
+  return ext ? `<img src="/images/${dir}/${file}.${ext}" alt="${esc(name)}" height="28" loading="lazy">` : esc(name);
+};
+
+const statList = (items, cls = 'stats') => `<dl class="${cls}">${items.map(([n, label, wrap = (x) => x]) => `<div><dt data-n>${esc(n)}</dt><dd>${wrap(esc(label))}</dd></div>`).join('')}</dl>`;
+const rule = '<span class="rule" data-ln aria-hidden="true"></span>';
 
 function hero(c, img) {
   const h = c.hero;
-  return `<section class="band band--forest hero" id="top">
+  const figures = h.figures.map(([n, l], i) => (i === 3
+    ? pick('unistart', [n, mark(c, 'unistart', esc(l))], [h.unistartFallback[0], esc(h.unistartFallback[1])])
+    : [n, esc(l)]));
+  const availability = c.availability.hero ? `${esc(c.availability.hero)} ` : '';
+  return `<section class="band--forest on-green" id="top">
   <div class="wrap hero__grid">
-    <div>
-      <p class="label">${esc(h.label)}</p>
-      <h1>${esc(h.h1)}</h1>
-      <p class="lead">${esc(h.lead)}</p>
+    <div class="hero__text">
+      <h1>${h.h1.map((line) => `<span class="hl"><span>${esc(line.trim())}</span></span>`).join(' ')}</h1>
+      <p class="hero__lead">${esc(h.lead)}</p>
       <div class="hero__actions">
-        <a class="btn btn--brass" href="${CALENDLY}" target="_blank" rel="noopener">${esc(h.primary)}</a>
-        <a class="btn btn--outline" href="#models">${esc(h.secondary)}</a>
+        <a class="btn btn--sand bt" href="#contact">${esc(h.primary)}</a>
+        <a class="btn btn--line bt" href="#results">${esc(h.secondary)}</a>
       </div>
-      <p class="hero__proof">${esc(h.proof)}</p>
+      <p class="hero__note">${availability}${esc(h.note)}</p>
     </div>
-    ${img('nikolay-hero', { alt: h.imgAlt, sizes: '(max-width: 860px) 100vw, 40vw', eager: true })}
+    <div class="frame">${img('nekov-workshop', { alt: h.imgAlt, sizes: '(max-width: 860px) 100vw, 520px', eager: true, cls: '' })}</div>
   </div>
+  <div class="figures"><div class="wrap"><dl>${figures.map(([n, l]) => `<div><dt>${esc(n)}</dt><dd>${l}</dd></div>`).join('')}</dl></div></div>
 </section>`;
 }
 
-// Media logos are decorative proof, never links. A name renders as text until its logo file exists.
-const pressSlug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const press = (name) => {
-  const slug = pressSlug(name);
-  const ext = ['svg', 'png', 'webp'].find((e) => existsSync(join(ROOT, 'images/media', `${slug}.${e}`)));
-  return ext
-    ? `<li><img src="/images/media/${slug}.${ext}" alt="${esc(name)}" height="28" loading="lazy"></li>`
-    : `<li class="press__text">${esc(name)}</li>`;
-};
-
-const recognition = (c) => `<section class="band band--ivory band--tight" aria-labelledby="recognition">
+const press = (c) => `<section class="press band--light" aria-labelledby="press-h">
   <div class="wrap">
-    <h2 class="sr" id="recognition">${esc(c.recognition.label)}</h2>
-    <p class="label" aria-hidden="true">${esc(c.recognition.label)}</p>
-    <ul class="recog">${c.recognition.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>
-    <div class="press">
-      <p class="muted small">${esc(c.recognition.pressLabel)}:</p>
-      <ul class="press__list">${c.recognition.press.map((n) => press(n)).join('')}</ul>
-    </div>
+    <h2 id="press-h">${esc(c.press.title)}</h2>
+    <ul class="names">${c.press.names.map((n) => `<li>${logo('media', n)}</li>`).join('')}</ul>
   </div>
 </section>`;
-
-function pillars(c) {
-  const p = c.pillars;
-  return `<section class="band band--ivory" id="services" aria-labelledby="pillars-h">
-  <div class="wrap">
-    <p class="label">${esc(p.label)}</p>
-    <h2 id="pillars-h" class="narrow">${esc(p.h2)}</h2>
-    <p class="lead muted narrow">${esc(p.lead)}</p>
-    <div class="grid grid--2">
-${p.items.map((i, n) => `      <article class="card pillar">
-        <span class="num">0${n + 1}</span>
-        <h3>${esc(i.title)}</h3>
-        <p>${esc(i.text)}</p>
-        <p class="result"><strong>${esc(p.resultLabel)}:</strong> ${esc(i.result)}${i.example ? ` <span class="muted">${esc(p.exampleLabel)}: ${esc(i.example)}.</span>` : ''}</p>
-      </article>`).join('\n')}
-    </div>
-  </div>
-</section>`;
-}
-
-function ecosystem(c, img) {
-  const e = c.ecosystem;
-  return `<section class="band band--forest" id="proof" aria-labelledby="eco-h">
-  <div class="wrap">
-    <p class="label">${esc(e.label)}</p>
-    <h2 id="eco-h" class="narrow">${esc(e.h2)}</h2>
-    <p class="lead narrow">${esc(e.lead)}</p>
-    <div class="eco">
-      <article class="card card--inset">
-        <h3>${esc(e.karavani.name)}</h3>
-        <p class="meta">${t(e.karavani.meta)}</p>
-        <p>${esc(e.karavani.text)}</p>
-        ${list(e.karavani.bullets, 'ticks')}
-      </article>
-      <span class="eco__arrow" aria-hidden="true">→</span>
-      <article class="card">
-        <h3>${esc(e.nextribe.name)}</h3>
-        <p class="meta meta--ivory">${esc(e.nextribe.meta)}</p>
-        <p>${esc(e.nextribe.text)}</p>
-        ${list(e.nextribe.bullets, 'ticks')}
-      </article>
-    </div>
-  </div>
-</section>`;
-}
-
-function cases(c, img) {
-  const k = c.cases, j = k.jaya, u = k.utopia;
-  return `<section class="band band--ivory" id="cases" aria-labelledby="cases-h">
-  <div class="wrap">
-    <p class="label">${esc(k.label)}</p>
-    <h2 id="cases-h" class="narrow">${esc(k.h2)}</h2>
-    <div class="grid grid--2">
-      <article class="card case">
-        ${img('jaya-website', { alt: j.alt, sizes: '(max-width: 860px) 100vw, 560px' })}
-        <p class="tag">${esc(j.tag)}</p>
-        <h3>${esc(j.name)}</h3>
-        <p><strong>${esc(k.challengeLabel)}:</strong> ${esc(j.challenge)}</p>
-        <p><strong>${esc(k.builtLabel)}:</strong> ${esc(j.built)}</p>
-        <p class="stat-row">${j.results.map((r) => `<span>${esc(r)}</span>`).join('')}</p>
-      </article>
-      <article class="card case">
-        ${img('utopia-forest', { alt: u.alt, sizes: '(max-width: 860px) 100vw, 560px', cls: 'photo photo--full' })}
-        <p class="tag">${esc(u.tag)}</p>
-        <h3>${esc(u.name)}</h3>
-        <p><strong>${esc(k.challengeLabel)}:</strong> ${esc(u.challenge)}</p>
-        <p><strong>${esc(k.builtLabel)}:</strong> ${esc(u.built)}</p>
-        ${u.result ? `<p class="stat-row"><span>${t(u.result)}</span></p>` : ''}
-      </article>
-    </div>
-  </div>
-</section>`;
-}
-
-export function models(c, withSession = true) {
-  const m = c.models;
-  return `<section class="band band--ivory" id="models" aria-labelledby="models-h">
-  <div class="wrap">
-    <p class="label">${esc(m.label)}</p>
-    <h2 id="models-h" class="narrow">${esc(m.h2)}</h2>
-    <div class="grid grid--2">
-      <article class="card model">
-        <h3>${esc(m.project.name)}</h3>
-        <p>${esc(m.project.text)}</p>
-        ${m.project.term ? `<p class="meta meta--ivory">${t(m.project.term)}</p>` : ''}
-        <p class="price">${esc(m.onRequest)}</p>
-        <a class="btn btn--forest" href="#contact">${esc(m.project.cta)}</a>
-      </article>
-      <article class="card model model--dark">
-        <h3>${esc(m.partner.name)}</h3>
-        <p>${esc(m.partner.text)}</p>
-        <p class="price">${esc(m.onRequest)}</p>
-        <a class="btn btn--brass" href="#contact">${esc(m.partner.cta)}</a>
-      </article>
-    </div>
-    ${withSession ? `<div class="session">
-      <div><h3>${esc(m.session.name)}</h3><p>${esc(m.session.text)}</p></div>
-      <p class="session__price">${esc(m.session.price)}</p>
-    </div>` : ''}
-  </div>
-</section>`;
-}
-
-function process(c) {
-  const p = c.process, tm = p.team;
-  return `<section class="band band--ivory" id="process" aria-labelledby="process-h">
-  <div class="wrap">
-    <p class="label">${esc(p.label)}</p>
-    <h2 id="process-h" class="narrow">${esc(p.h2)}</h2>
-    <ol class="steps">
-${p.steps.map(([h, x], n) => `      <li><span class="num">0${n + 1}</span><h3>${esc(h)}</h3><p>${t(x)}</p></li>`).join('\n')}
-    </ol>
-    <div class="team card">
-      <h3>${esc(tm.title)}</h3>
-      <p>${esc(tm.text)}</p>
-      <ul class="chips">${tm.chips.map((x) => `<li>${esc(x)}</li>`).join('')}${tm.placeholders.map((x) => `<li class="chip--ph">${t(x)}</li>`).join('')}</ul>
-    </div>
-  </div>
-</section>`;
-}
-
-function asia(c) {
-  const a = c.asia;
-  return `<section class="band band--forest" id="global" aria-labelledby="asia-h">
-  <div class="wrap">
-    <p class="label">${esc(a.label)}</p>
-    <h2 id="asia-h" class="narrow">${esc(a.h2)}</h2>
-    <p class="lead narrow">${esc(a.text)}</p>
-    <ul class="countries">
-${a.cards.map(([n, d]) => `      <li class="card card--inset"><h3>${esc(n)}</h3><p>${esc(d)}</p></li>`).join('\n')}
-    </ul>
-  </div>
-</section>`;
-}
-
-function testimonials(c, img) {
-  const x = c.testimonials, [first, ...rest] = x.items;
-  const cite = (i) => `<figcaption><strong>${esc(i.who)}</strong>, ${esc(i.role)}</figcaption>`;
-  const avatar = first.photo ? img(first.photo, { alt: first.who, sizes: '112px', cls: 'avatar' }) : '';
-  return `<section class="band band--ivory" id="reviews" aria-labelledby="rev-h">
-  <div class="wrap">
-    <h2 class="sr" id="rev-h">${esc(x.label)}</h2>
-    <p class="label" aria-hidden="true">${esc(x.label)}</p>
-    <figure class="quote quote--lead${avatar ? ' quote--with-photo' : ''}">
-      ${avatar}
-      <div><blockquote><p>${esc(first.q)}</p></blockquote>${cite(first)}</div>
-    </figure>
-    <div class="grid grid--2">
-${rest.map((i) => `      <figure class="card quote"><blockquote><p>${esc(i.q)}</p></blockquote>${cite(i)}</figure>`).join('\n')}
-    </div>
-  </div>
-</section>`;
-}
 
 function about(c, img) {
   const a = c.about;
-  return `<section class="band band--forest" id="about" aria-labelledby="about-h">
+  return `<section class="band band--ivory" id="about" aria-labelledby="about-h">
   <div class="wrap about">
-    ${img('nikolay-about', { alt: a.imgAlt, sizes: '(max-width: 860px) 100vw, 400px' })}
-    <div>
-      <p class="label">${esc(a.label)}</p>
+    ${img('nikolay-about', { alt: a.imgAlt, sizes: '(max-width: 860px) 100vw, 430px', cls: '' })}
+    <div class="about__text" data-st>
       <h2 id="about-h">${esc(a.h2)}</h2>
-      <p class="lead">${esc(a.text)}</p>
-      <dl class="stats">${a.stats.map(([n, l]) => `<div><dt>${esc(n)}</dt><dd>${esc(l)}</dd></div>`).join('')}</dl>
-      <p class="orgs">${esc(a.orgs)}</p>
+      <p class="about__lead">${esc(a.lead)}</p>
+      <ul class="roles">${a.roles.map(([h, x]) => `<li><h3>${esc(h)}</h3><p>${esc(x)}</p></li>`).join('')}</ul>
+      <p class="awards">${esc(a.awards)}</p>
     </div>
   </div>
 </section>`;
 }
 
-function media(c, img) {
-  const m = c.media, tr = m.trainings;
-  return `<section class="band band--ivory" id="media" aria-labelledby="media-h">
-  <div class="wrap">
-    <p class="label">${esc(m.label)}</p>
-    <h2 id="media-h" class="narrow">${esc(m.h2)}</h2>
-    <div class="grid grid--2">
-${m.cards.map((x) => `      <a class="card card--link" href="${x.href}" target="_blank" rel="noopener"><p class="meta meta--ivory">${esc(x.meta)}</p><h3>${esc(x.title)}</h3><p class="card__cta">${esc(m.cardCta)}</p></a>`).join('\n')}
-    </div>
-    <div class="trainings">
-      <div class="trainings__text">
-        <h3>${esc(tr.title)}</h3>
-        <p>${esc(tr.text)}</p>
-        <a class="btn btn--forest" href="${c.base}/trainings/">${esc(tr.cta)}</a>
+function results(c, img) {
+  const r = c.results, k = r.karavani, f = r.fixed;
+  const growth = pick('karavaniGrowth', [[k.growth[0], k.growth[1], (x) => mark(c, 'karavaniGrowth', x)]], []);
+  const fixed = pick('fixedNet', `<article class="boxed" data-rv>
+      <div class="case-text"><h3>${mark(c, 'fixedNet', esc(f.name))}</h3><p>${esc(f.text)}</p></div>
+      ${statList(f.stats, 'stats stats--2')}
+    </article>`, '');
+  const clients = r.clients.map((n) => {
+    if (!r.unconfirmedClients.includes(n)) return `<li>${logo('clients', n)}</li>`;
+    return pick('brands', `<li>${mark(c, 'brands', logo('clients', n))}</li>`, '');
+  }).join('');
+  const project = (key, p, cls = '') => `<article>
+        ${img(key, { alt: p.alt, sizes: '(max-width: 860px) 100vw, 520px', cls })}
+        <h3>${esc(p.name)}</h3>
+        <p>${esc(p.text)}</p>
+      </article>`;
+  return `<span id="cases" class="anchor"></span>
+<section class="band band--light" id="results" aria-labelledby="results-h">
+  <div class="wrap stack results">
+    <h2 id="results-h" data-rv>${esc(r.h2)}</h2>
+    <article class="lead-case" data-st>
+      ${img('karavani-stage', { alt: k.alt, sizes: '(max-width: 860px) 100vw, 520px', cls: '' })}
+      <div class="case-text">
+        <h3>${esc(k.name)}</h3>
+        <p>${esc(k.text)}</p>
+        ${statList([...growth, ...k.stats])}
       </div>
-      ${img('nekov-speaking-4', { alt: tr.alt1, sizes: '(max-width: 860px) 45vw, 220px' })}
-      ${img('nekov-speaking-5', { alt: tr.alt2, sizes: '(max-width: 860px) 45vw, 360px' })}
+    </article>
+    ${fixed}
+    <div class="projects" data-st>
+      ${project('utopia-forest', r.utopia)}
+      ${project('jaya-website', r.jaya, 'top')}
+    </div>
+    <div class="clients" data-rv>
+      <h3>${esc(r.clientsTitle)}</h3>
+      <ul class="names">${clients}</ul>
     </div>
   </div>
 </section>`;
 }
 
-const faq = (c) => `<section class="band band--ivory" id="faq" aria-labelledby="faq-h">
+function voices(c, img) {
+  const v = c.voices, l = v.lead;
+  const role = (q) => (q.fact ? pick(q.fact, mark(c, q.fact, esc(q.role)), esc(q.fallbackRole)) : esc(q.role));
+  const open = c.lang === 'en' ? '“' : '„', close = c.lang === 'en' ? '”' : '“';
+  return `<span id="reviews" class="anchor"></span>
+<section class="band band--forest on-green" id="voices" aria-label="${c.lang === 'en' ? 'What clients say' : 'Отзиви'}">
+  <div class="wrap stack voices">
+    <figure class="voice-lead" data-st>
+      ${img('alexandra-algafari', { alt: l.alt, sizes: '220px', cls: '' })}
+      <div><blockquote>${open}${esc(l.q)}${close}</blockquote><figcaption><strong>${esc(l.who)}</strong>, ${esc(l.role)}</figcaption></div>
+    </figure>
+    <div class="voice-pair" data-st>
+      ${v.others.map((q) => `<figure><blockquote>${open}${esc(q.q)}${close}</blockquote><figcaption><strong>${esc(q.who)}</strong>, ${role(q)}</figcaption></figure>`).join('\n      ')}
+    </div>
+  </div>
+</section>`;
+}
+
+const when = (c) => `<section class="band band--ivory" id="when" aria-labelledby="when-h">
+  <div class="wrap stack">
+    <h2 id="when-h" data-rv>${esc(c.when.h2)}</h2>
+    <ul class="ruled" data-st>${c.when.items.map(([h, x]) => `<li>${rule}<h3>${esc(h)}</h3><p>${esc(x)}</p></li>`).join('')}</ul>
+  </div>
+</section>`;
+
+function ways(c) {
+  const w = c.ways, t = c.contact.topics;
+  const format = (f, { href, topic, btn, main = false, term = f.term }) => `<article class="format${main ? ' format--main on-green' : ''}">
+        <h3>${esc(f.name)}</h3>
+        <p>${esc(f.text)}</p>
+        ${term ? `<p class="format__term">${esc(term)}</p>` : ''}
+        <a class="btn ${btn} bt" href="${href}"${topic ? ` data-topic="${esc(topic)}"` : ''}>${esc(f.cta)}</a>
+      </article>`;
+  return `<span id="services" class="anchor"></span><span id="models" class="anchor"></span><span id="process" class="anchor"></span>
+<section class="band band--light" id="ways" aria-labelledby="ways-h">
+  <div class="wrap stack">
+    <h2 id="ways-h" data-rv>${esc(w.h2)}</h2>
+    <ol class="ruled ruled--4" data-st>${w.steps.map(([h, x]) => `<li>${rule}<h3>${esc(h)}</h3><p>${esc(x)}</p></li>`).join('')}</ol>
+    <h3 class="formats-title" data-rv>${esc(w.formatsTitle)}</h3>
+    <div class="formats" data-st>
+      ${format(w.partner, { href: '#contact', topic: t.partner, btn: 'btn--sand', main: true, term: c.availability.card })}
+      ${format(w.project, { href: '#contact', topic: t.project, btn: 'btn--line' })}
+      ${format(w.diagnosis, { href: `${c.base}/services/#session`, btn: 'btn--line' })}
+    </div>
+    <p><a class="more" href="${c.base}/services/">${esc(w.more)} →</a></p>
+  </div>
+</section>`;
+}
+
+function mentoring(c, img) {
+  const m = c.mentoring;
+  const photos = ['nekov-lecture', 'nekov-microphone', 'nekov-stage'];
+  const text = (name, x) => {
+    if (name === '9 Academy') return pick('academyAlumni', mark(c, 'academyAlumni', esc(x)), esc(m.academyFallback));
+    if (x.includes('UniStart')) return pick('unistart', mark(c, 'unistart', esc(x)), esc(m.clubFallback));
+    return esc(x);
+  };
+  return `<section class="band band--sand" id="mentoring" aria-labelledby="mentoring-h">
+  <div class="wrap stack mentoring">
+    <div class="intro">
+      <h2 id="mentoring-h" data-rv>${esc(m.h2)}</h2>
+      <p data-rv>${esc(m.intro)}</p>
+    </div>
+    <div class="gallery" data-st>${photos.map((p, i) => img(p, { alt: m.alts[i], sizes: '(max-width: 860px) 100vw, 420px', cls: '' })).join('')}</div>
+    <div class="programmes" data-st>
+      ${m.programmes.map(([name, role, x]) => `<article><h3>${esc(name)}</h3><p class="role">${esc(role)}</p><p>${text(name, x)}</p></article>`).join('\n      ')}
+    </div>
+    <p><a class="more" href="${c.base}/trainings/">${esc(m.more)} →</a></p>
+  </div>
+</section>`;
+}
+
+/** Plain-text answers, also used for structured data. */
+export const faqItems = (c) => c.faq.items.map(([q, a], i) => [q, i === 0 ? pick('banking', a, c.faq.industryFallback) : a]);
+
+const faq = (c) => `<section class="band band--light" id="faq" aria-labelledby="faq-h">
   <div class="wrap faq">
-    <h2 id="faq-h">${esc(c.faq.h2)}</h2>
-${c.faq.items.map(([q, a]) => `    <details><summary>${esc(q)}</summary><p>${t(a)}</p></details>`).join('\n')}
+    <h2 id="faq-h" data-rv>${esc(c.faq.h2)}</h2>
+${faqItems(c).map(([q, a], i) => `    <details><summary>${esc(q)}</summary><p>${i === 0 ? mark(c, 'banking', esc(a)) : esc(a)}</p></details>`).join('\n')}
   </div>
 </section>`;
-
-export function contact(c, source = '/') {
-  const k = c.contact, f = k.fields;
-  const target = formTarget({ subject: c.lang === 'en' ? 'New enquiry from nekov.com' : 'Нова заявка от nekov.com', nextPath: `${c.base}/sent/` });
-  return `<section class="band band--forest" id="contact" aria-labelledby="contact-h">
-  <div class="wrap contact">
-    <div>
-      <p class="label">${esc(k.label)}</p>
-      <h2 id="contact-h">${esc(k.h2)}</h2>
-      <p class="lead">${esc(k.text)}</p>
-      <ul class="ticks">${k.ticks.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-    </div>
-    <form class="form" action="${target.action}" method="post">
-      <input type="hidden" name="language" value="${c.lang}">
-      <input type="hidden" name="source" value="${source}">
-      ${target.fields}
-      <label for="cf-name">${esc(f.name)}</label>
-      <input id="cf-name" name="name" type="text" autocomplete="name" required>
-      <label for="cf-email">${esc(f.email)}</label>
-      <input id="cf-email" name="email" type="email" autocomplete="email" required>
-      <label for="cf-topic">${esc(f.topic)}</label>
-      <select id="cf-topic" name="topic" required>${k.topics.map((x) => `<option>${esc(x)}</option>`).join('')}</select>
-      <label for="cf-message">${esc(f.message)}</label>
-      <textarea id="cf-message" name="message" rows="4"></textarea>
-      <label class="consent"><input type="checkbox" name="consent" required> <span>${esc(k.consentPre)}<a href="${c.base}/privacy/">${esc(k.consentLink)}</a></span></label>
-      <button class="btn btn--brass" type="submit">${esc(k.submit)}</button>
-      <a class="btn btn--outline" href="${CALENDLY}" target="_blank" rel="noopener">${esc(k.calendar)}</a>
-    </form>
-  </div>
-</section>`;
-}
 
 export function home(c, img) {
-  const availability = FLAGS.availabilityCard ? '' : '';
-  return [hero(c, img), availability, recognition(c), pillars(c), ecosystem(c, img), cases(c, img), models(c), process(c), asia(c), testimonials(c, img), about(c, img), media(c, img), faq(c), contact(c)]
-    .filter(Boolean).join('\n');
+  return [hero(c, img), press(c), about(c, img), results(c, img), voices(c, img), when(c), ways(c), mentoring(c, img), faq(c), contact(c, `${c.base}/`)].join('\n');
 }

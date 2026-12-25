@@ -5,10 +5,13 @@ import sharp from 'sharp';
 
 const WIDTHS = [480, 800, 1200];
 const SOURCES = {
-  'nikolay-hero': 'nikolay-hero.jpeg',
+  'nekov-workshop': 'nekov-workshop.jpg',
+  'karavani-stage': 'karavani-stage.jpg',
+  'nekov-lecture': 'nekov-lecture.jpg',
+  'nekov-microphone': 'nekov-microphone.jpg',
+  'nekov-stage': 'nekov-stage.jpg',
   'nikolay-about': 'nikolay-about.jpeg',
   'nekov-speaking-4': 'nekov-speaking-4.jpeg',
-  'nekov-speaking-5': 'nekov-speaking-5.jpeg',
   'jaya-website': 'jaya-website.png',
   'utopia-forest': 'utopia-forest-loyalty.png',
   'alexandra-algafari': 'alexandra-algafari.jpeg',

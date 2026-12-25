@@ -1,38 +1,58 @@
-// /llms.txt: a plain-text, link-rich summary for AI assistants. Built only from the site's own copy,
-// so it can never claim more than the pages do. Production only (staging must not point at production).
+// /llms.txt: a plain-text, link-rich summary for AI assistants. Built only from what the pages show,
+// with unconfirmed claims replaced by their fallbacks. Production only.
+import { pick } from '../src/content/facts.mjs';
+import { faqItems } from '../src/pages/home.mjs';
+
 export function llmsTxt(c, site) {
-  const m = c.models, e = c.ecosystem, k = c.cases;
-  const lines = [
+  const { hero: h, about: a, results: r, ways: w, mentoring: m } = c;
+  const figures = h.figures.map(([n, l], i) => (i === 3 ? pick('unistart', [n, l], h.unistartFallback) : [n, l]));
+  const clients = r.clients.filter((n) => !r.unconfirmedClients.includes(n) || pick('brands', true, false));
+  const growth = pick('karavaniGrowth', `${r.karavani.growth.join(' ')}; `, '');
+  const programme = ([name, role, text]) => {
+    if (name === '9 Academy') return `- ${name} (${role}): ${pick('academyAlumni', text, m.academyFallback)}`;
+    return `- ${name} (${role}): ${text.includes('UniStart') ? pick('unistart', text, m.clubFallback) : text}`;
+  };
+  return [
     '# Nikolay Nekov',
     '',
     `> ${c.meta.description}`,
     '',
-    'Nikolay Nekov is a Bulgarian entrepreneur, venture builder and mentor. This site explains how to hire him as a consultant and venture builder, per project or on a recurring basis. Pages are available in Bulgarian and English. The descriptions below use Nikolay\'s own wording from the site (first person).',
+    `${h.lead} The wording below is Nikolay's own, from the site.`,
+    ...(c.availability.hero ? [c.availability.hero] : []),
     '',
-    '## What he builds',
-    ...c.pillars.items.map((i) => `- ${i.title}: ${i.text} Result: ${i.result}${i.example ? ` Example: ${i.example}.` : ''}`),
+    '## Figures',
+    ...figures.map(([n, l]) => `- ${n} ${l}`),
     '',
-    '## Ways to work together',
-    `- ${m.project.name}: ${m.project.text} Price: ${m.onRequest}.`,
-    `- ${m.partner.name}: ${m.partner.text} Price: ${m.onRequest}.`,
-    `- ${m.session.name} (${m.session.price}): ${m.session.text}`,
+    '## Background',
+    a.lead,
+    ...a.roles.map(([t, x]) => `- ${t}: ${x}`),
+    `- ${a.awards}`,
     '',
-    '## Track record',
-    `- ${e.karavani.name} (${e.karavani.meta}): ${e.karavani.text} ${e.karavani.bullets.join('; ')}.`,
-    `- ${e.nextribe.name} (${e.nextribe.meta}): ${e.nextribe.text} ${e.nextribe.bullets.join('; ')}.`,
-    `- ${k.jaya.name}: ${k.jaya.challenge} ${k.jaya.built} Results: ${k.jaya.results.join('; ')}.`,
-    `- ${k.utopia.name}: ${k.utopia.challenge} ${k.utopia.built}`,
-    `- Recognition: ${c.recognition.items.join('; ')}.`,
+    '## Results',
+    `- ${r.karavani.name}: ${r.karavani.text} ${growth}${r.karavani.stats.map((s) => s.join(' ')).join('; ')}.`,
+    ...pick('fixedNet', [`- ${r.fixed.name}: ${r.fixed.text} ${r.fixed.stats.map((s) => s.join(' ')).join('; ')}.`], []),
+    `- ${r.utopia.name}: ${r.utopia.text}`,
+    `- ${r.jaya.name}: ${r.jaya.text}`,
+    `- ${r.clientsTitle}: ${clients.join(', ')}.`,
     '',
-    '## About',
-    c.about.text,
+    `## ${c.when.h2}`,
+    ...c.when.items.map(([t, x]) => `- ${t}: ${x}`),
     '',
-    '## Frequently asked questions',
-    ...c.faq.items.map(([q, a]) => `- ${q} ${a}`),
+    `## ${w.h2}`,
+    ...w.steps.map(([t, x]) => `- ${t}: ${x}`),
+    `- ${w.partner.name}: ${w.partner.text}`,
+    `- ${w.project.name}: ${w.project.text} ${w.project.term}.`,
+    `- ${w.diagnosis.name} (${w.diagnosis.term}): ${w.diagnosis.text}`,
+    '',
+    `## ${m.h2}`,
+    ...m.programmes.map(programme),
+    '',
+    `## ${c.faq.h2}`,
+    ...faqItems(c).map(([q, x]) => `- ${q} ${x}`),
     '',
     '## Pages',
-    `- [Home (English)](${site}/en/): overview, proof, how to work together, contact`,
-    `- [Services (English)](${site}/en/services/): the four areas in depth and the strategy session`,
+    `- [Home (English)](${site}/en/): background, results, how to work together, contact`,
+    `- [Services (English)](${site}/en/services/): the services in detail and the strategy session`,
     `- [Trainings (English)](${site}/en/trainings/): past trainings, workshops and talks`,
     `- [Начало (Български)](${site}/): същото на български`,
     `- [Услуги (Български)](${site}/services/)`,
@@ -45,6 +65,5 @@ export function llmsTxt(c, site) {
     '- YouTube: https://youtube.com/@NekovTalks',
     '- Book a call: https://calendly.com/nekov/nekov-s-week',
     '',
-  ];
-  return lines.join('\n');
+  ].join('\n');
 }
