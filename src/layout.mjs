@@ -24,9 +24,9 @@ function jsonld(c, site, kind) {
   const person = {
     '@type': 'Person', '@id': `${site}/#person`, name: 'Николай Неков', alternateName: 'Nikolay Nekov', url: `${site}/`,
     image: `${site}/img/og.jpg`,
-    jobTitle: c.lang === 'en' ? 'Business consultant' : 'Бизнес консултант',
+    jobTitle: c.lang === 'en' ? ['Business consultant', 'Marketing consultant', 'Startup consultant', 'Business mentor', 'Startup mentor', 'Business advisor'] : ['Бизнес консултант', 'Маркетинг консултант', 'Стартъп консултант', 'Бизнес ментор', 'Стартъп ментор', 'Бизнес съветник'],
     description: c.meta.description,
-    knowsAbout: c.lang === 'en' ? ['Growth', 'Digital products', 'Marketplaces', 'Loyalty programmes', 'Gamification'] : ['Растеж', 'Дигитални продукти', 'Маркетплейси', 'Програми за лоялност', 'Геймификация'],
+    knowsAbout: c.lang === 'en' ? ['Growth', 'Digital products', 'Marketplaces', 'Loyalty programmes', 'Gamification', 'Marketing consulting', 'Business consulting', 'Starting a business', 'Startup mentoring'] : ['Растеж', 'Дигитални продукти', 'Маркетплейси', 'Програми за лоялност', 'Геймификация', 'Маркетинг консултиране', 'Бизнес консултиране', 'Стартиране на бизнес', 'Стартъп менторство'],
     sameAs: SAME_AS,
   };
   const service = { '@type': 'ProfessionalService', '@id': `${site}/#service`, name: 'Nikolay Nekov', url: `${site}/`, founder: { '@id': `${site}/#person` }, sameAs: SAME_AS, areaServed: ['BG', 'Worldwide'] };

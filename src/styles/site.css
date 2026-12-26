@@ -345,3 +345,10 @@ details[open]>p{animation:answer .24s cubic-bezier(.2,.7,.2,1)}
 .legal ul{margin:0 0 14px;padding-left:22px}
 .legal a{overflow-wrap:anywhere}
 .legal__date{color:var(--muted);font-size:16px}
+
+/* ── Services: how I help ──────────────────────────────────────────── */
+.roles-help{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 48px;margin-top:28px}
+.roles-help h3{font-size:21px;line-height:1.25;margin:0 0 8px;border-top:2px solid var(--forest);padding-top:14px}
+.roles-help p{margin:0;color:var(--muted)}
+.roles-help__links{display:flex;flex-wrap:wrap;gap:0 32px;margin:24px 0 0}
+@media (max-width:860px){.roles-help{grid-template-columns:minmax(0,1fr)}}

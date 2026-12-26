@@ -88,6 +88,14 @@ export function services(c, { stripeConfigured }) {
     <p class="lead">${esc(c.pillars.lead)}</p>
   </div>
 </section>
+<section class="band band--light" aria-labelledby="roles-h">
+  <div class="wrap">
+    <p class="label">${esc(s.roles.label)}</p>
+    <h2 id="roles-h">${esc(s.roles.h2)}</h2>
+    <div class="roles-help">${s.roles.items.map(([h, p]) => `<div><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('')}</div>
+    ${s.roles.links.length ? `<p class="roles-help__links">${s.roles.links.map(([n, h]) => `<a class="more" href="${h}">${esc(n)}</a>`).join('')}</p>` : ''}
+  </div>
+</section>
 ${s.pillars.map((p, n) => pillarBlock(s, p, n, c.contact.topics.project)).join('\n')}
 ${models(c)}
 ${session(c, stripeConfigured)}

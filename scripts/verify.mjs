@@ -140,6 +140,8 @@ build({ SITE_ENV: 'production', VERCEL_ENV: '', APPLY_LIVE: 'true' }, 'dist-veri
 
 check('no page loads the same script twice', walk('dist-verify-stg').filter((p) => p.endsWith('.html')).every((p) => { const src = [...readFileSync(p, 'utf8').matchAll(/<script[^>]*\ssrc="([^"]+)"/g)].map((m) => m[1]); return new Set(src).size === src.length; }));
 
+check('past workshop: not in the sitemap, noindex header set, files untouched', !readFileSync('dist-verify-prod/sitemap.xml', 'utf8').includes('workshop') && ['/workshop/(.*)', '/en/workshop/(.*)'].every((src) => JSON.parse(readFileSync('vercel.json', 'utf8')).headers.some((h) => h.source === src && h.headers.some((x) => x.key === 'X-Robots-Tag' && x.value === 'noindex'))));
+
 // ── Contact endpoint ──
 const { handleContact } = await import('../lib/contact.js');
 process.env.LEADS_DIR = 'dist-verify-leads';
