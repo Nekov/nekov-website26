@@ -176,7 +176,7 @@ function mentoring(c, img) {
     </div>
     <div class="gallery" data-st>${photos.map((p, i) => img(p, { alt: m.alts[i], sizes: '(max-width: 860px) 100vw, 420px', cls: '' })).join('')}</div>
     <div class="programmes" data-st>
-      ${m.programmes.map(([name, role, x]) => `<article><h3>${esc(name)}</h3><p class="role">${esc(role)}</p><p>${text(name, x)}</p></article>`).join('\n      ')}
+      ${m.programmes.map(([name, role, x]) => `<article><details class="prog" open><summary><span><h3>${esc(name)}</h3><span class="role">${esc(role)}</span></span></summary><p>${text(name, x)}</p></details></article>`).join('\n      ')}
     </div>
     <p><a class="more" href="${c.base}/trainings/">${esc(m.more)} →</a></p>
   </div>

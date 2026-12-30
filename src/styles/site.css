@@ -192,7 +192,9 @@ section[id],article[id],div[id]{scroll-margin-top:72px}
 .gallery img:nth-child(3){object-position:72% 20%}
 .programmes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 36px}
 .programmes article{border-top:1px solid var(--sand-line);padding-top:18px}
-.programmes .role{font-size:16px;font-weight:700;color:var(--role);padding:4px 0 6px}
+.prog h3{display:block}
+@media (min-width:861px){.prog summary{pointer-events:none}.prog summary::after{display:none}}
+.programmes .role{display:block;font-size:16px;font-weight:700;color:var(--role);padding:4px 0 6px}
 .programmes p{font-size:17px;line-height:1.45;color:var(--muted)}
 
 /* ── Questions ─────────────────────────────────────────────────────── */
@@ -286,10 +288,10 @@ section[id],article[id],div[id]{scroll-margin-top:72px}
   .names{justify-content:center;font-size:21px}
   .clients .names{justify-content:flex-start;font-size:17px}
   .about{gap:30px}
-  .about>img{height:400px}
+  .about>img{height:300px}
   .results{gap:44px}
   .lead-case{gap:24px}
-  .lead-case>img{height:300px}
+  .lead-case>img{height:230px}
   .stats dt{font-size:28px}
   .boxed{padding:26px;gap:24px}
   .projects{gap:36px}
@@ -302,11 +304,22 @@ section[id],article[id],div[id]{scroll-margin-top:72px}
   .stack{gap:28px}
   .ruled{gap:28px}
   .format{padding:26px}
-  .gallery img:nth-child(1){height:215px}
-  .gallery img:nth-child(2){height:300px}
-  .gallery img:nth-child(3){height:280px}
+  .gallery{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-20px;padding-inline:20px;scroll-padding-inline:20px;scrollbar-width:none}
+  .gallery::-webkit-scrollbar{display:none}
+  .gallery img{flex:0 0 82%;height:230px;scroll-snap-align:start}
   .programmes{gap:0}
-  .programmes article{padding-block:18px}
+  .programmes article{padding-block:10px}
+  .programmes summary{min-height:48px}
+  .programmes details p{padding-top:6px}
+  .band{padding-block:40px}
+  .ruled{gap:18px}
+  .event-list{gap:8px}
+  .event-list li{padding:12px 16px;line-height:1.4}
+  .ticks{display:flex;flex-wrap:wrap;column-gap:18px}
+  .ticks li{padding-block:2px}
+  .svc__facts{gap:16px}
+  .footer__inner{gap:0 22px}
+  .footer__inner>span[aria-hidden]{display:none}
   .contact{gap:32px}
   .session-row{flex-direction:column;align-items:flex-start}
   .svc{gap:28px}

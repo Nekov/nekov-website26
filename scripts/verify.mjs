@@ -56,7 +56,7 @@ check('launch gate: no placeholders left on any page', phLeft.length === 0);
   check('twitter:card summary_large_image on every production page', ['', 'en/', 'services/', 'en/services/', 'trainings/', 'privacy/'].every((p) => readFileSync(`dist-verify-prod/${p}index.html`, 'utf8').includes('name="twitter:card" content="summary_large_image"')));
   check('llms.txt only in production; links use the production host', existsSync('dist-verify-prod/llms.txt') && !existsSync('dist-verify-stg/llms.txt') && !/localhost|vercel\.app/.test(readFileSync('dist-verify-prod/llms.txt', 'utf8')));
   check('llms.txt mentions only known amounts (360 € session, €400k raised, €150 ADR)', (readFileSync('dist-verify-prod/llms.txt', 'utf8').match(/[€$]\s?\d[\d,.]*k?|\d[\d,.]*\s?€/g) || []).every((m) => ['360 €', '€400k', '€150'].includes(m.trim())))
-  check('sitemap entries carry lastmod', /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/.test(readFileSync('dist-verify-prod/sitemap.xml', 'utf8')));
+  check('sitemap has no lastmod (a build date on every page would be inaccurate)', !readFileSync('dist-verify-prod/sitemap.xml', 'utf8').includes('<lastmod>'));
 }
 
 // ── Every local file the built pages point at exists ──

@@ -1,6 +1,7 @@
 // /llms.txt: a plain-text, link-rich summary for AI assistants. Built only from what the pages show,
 // with unconfirmed claims replaced by their fallbacks. Production only.
 import { pick } from '../src/content/facts.mjs';
+import { bg } from '../src/content/bg.mjs';
 import { faqItems } from '../src/pages/home.mjs';
 
 export function llmsTxt(c, site) {
@@ -53,6 +54,14 @@ export function llmsTxt(c, site) {
     `## ${c.faq.h2}`,
     ...faqItems(c).map(([q, x]) => `- ${q} ${x}`),
     '',
+    `## ${c.services.faq.h2}`,
+    ...c.services.faq.items.map(([q, x]) => `- ${q} ${x}`),
+    '',
+    '## На български',
+    `> ${bg.meta.description}`,
+    ...bg.services.roles.items.map(([h, p]) => `- ${h}: ${p}`),
+    ...bg.services.faq.items.map(([q, x]) => `- ${q} ${x}`),
+    '',
     '## Pages',
     `- [Home (English)](${site}/en/): background, results, how to work together, contact`,
     `- [Services (English)](${site}/en/services/): the services in detail and the strategy session`,
@@ -60,12 +69,14 @@ export function llmsTxt(c, site) {
     `- [Начало (Български)](${site}/): същото на български`,
     `- [Услуги (Български)](${site}/services/)`,
     `- [Обучения (Български)](${site}/trainings/)`,
+    `- [Растежът е спрял? (за собственици на бизнес)](${site}/rastezh/)`,
+    `- [Стартиране на бизнес (за хора с идея)](${site}/start/)`,
+    `- [Нов продукт с външен екип (за компании)](${site}/kompanii/)`,
     `- [Sitemap](${site}/sitemap.xml)`,
     '',
     '## Contact',
     `- Email: ${c.footer.email}`,
     '- LinkedIn: https://www.linkedin.com/in/nekov/',
-    '- YouTube: https://youtube.com/@NekovTalks',
     '- Book a call: https://calendly.com/nekov/nekov-s-week',
     '',
   ].join('\n');

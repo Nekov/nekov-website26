@@ -107,5 +107,11 @@ ${session(c, stripeConfigured)}
     ${s.team.confirm ? `<p class="muted small">${t(s.team.confirm)}</p>` : ''}
   </div>
 </section>
+<section class="band band--light" id="faq" aria-labelledby="faq-h">
+  <div class="wrap faq">
+    <h2 id="faq-h">${esc(s.faq.h2)}</h2>
+${s.faq.items.map(([q, a]) => `    <details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n')}
+  </div>
+</section>
 ${contact(c, `${c.base}/services/`)}`;
 }

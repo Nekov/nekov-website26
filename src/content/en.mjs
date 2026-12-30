@@ -53,6 +53,7 @@ export const en = {
     meta: { title: 'Business, marketing and startup consultant – Nikolay Nekov', description: 'Marketing consultant, business consultant and startup consultant: starting a business, growth, marketplaces, loyalty and fundraising.' },
     label: 'Services',
     h1: 'What I build',
+    faq: { h2: "Business consulting: common questions", items: [["What does a business consultant do?", "I look at customers, sales and margins, find what is holding growth back and give you a written plan with priorities, scope, team and price. I can then stay for the delivery."], ["How much does business consulting cost?", "The diagnosis is 360 € and covers a review of the business and a written plan with priorities. The amount is deducted if we start a project within 30 days. Projects and partnerships are quoted in writing."], ["Do you work as a marketing consultant on marketing strategy?", "Yes. As a marketing consultant I connect marketing strategy with product and sales: digital marketing, channels, pages, tracking and loyalty programmes."], ["Can you help with a business plan when starting a business?", "As a startup consultant I start by testing whether anyone will pay for the idea, and with the business model. You get a written plan with priorities, not a long document nobody reads."], ["What is the difference between a business mentor and a business consultant?", "A business mentor uses questions and experience to help you make better decisions yourself. A business consultant analyses, proposes a plan and takes part in the delivery. I do both, depending on what you need."], ["Do you work as a growth consultant outside Bulgaria?", "Yes. I am based in Sofia and work with companies in Bulgaria and abroad, on site or online."]] },
     roles: { label: 'How I help', h2: 'Business consultant, marketing consultant and mentor', items: [
       ['Business consultant and business advisor', 'A review of customers, sales and margins and a written plan with priorities. An advisor to owners and managers who stays for the delivery.'],
       ['Marketing consultant', 'Channels, pages, tracking and loyalty programmes, connected to product and sales, so you pay for customers and not for clicks.'],
@@ -107,7 +108,7 @@ export const en = {
     ctaText: 'Want a training or workshop for your team?',
   },
   privacy: {
-    meta: { title: 'Privacy policy – Nikolay Nekov', description: 'Privacy policy of nekov.com.' },
+    meta: { title: 'Privacy policy – Nikolay Nekov', description: 'What personal data nekov.com processes, why and for how long, and what rights you have.' },
     h1: 'Privacy policy',
   },
   sent: {

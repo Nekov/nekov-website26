@@ -11,6 +11,15 @@ if (toggle && panel) {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && panel.classList.contains('is-open')) { close(); toggle.focus(); } });
 }
 
+// Mentoring programmes: on a phone each one opens on tap; on wider screens all stay open.
+const phone = window.matchMedia('(max-width: 860px)');
+const programmes = () => document.querySelectorAll('.prog').forEach((d) => {
+  d.open = !phone.matches;
+  d.firstElementChild.tabIndex = phone.matches ? 0 : -1;
+});
+phone.addEventListener('change', programmes);
+programmes();
+
 // An explicit language choice is remembered and always honoured (see middleware).
 document.querySelectorAll('.lang a[data-lang]').forEach((a) => {
   a.addEventListener('click', () => {

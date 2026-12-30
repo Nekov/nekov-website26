@@ -75,7 +75,7 @@ export const LEGAL = {
       ],
     },
     terms: {
-      meta: { title: 'Общи условия – Николай Неков', description: 'Общи условия за ползване на nekov.com.' },
+      meta: { title: 'Общи условия – Николай Неков', description: 'Условия за ползване на nekov.com и за услугите: запитвания, диагностика, плащане и отговорност.' },
       h1: 'Общи условия',
       sections: [
         ['Кой предоставя услугите', [
@@ -190,7 +190,7 @@ export const LEGAL = {
       ],
     },
     terms: {
-      meta: { title: 'Terms of use – Nikolay Nekov', description: 'Terms of use of nekov.com.' },
+      meta: { title: 'Terms of use – Nikolay Nekov', description: 'Terms of use of nekov.com and its services: enquiries, the diagnosis, payment and liability.' },
       h1: 'Terms of use',
       sections: [
         ['Who provides the services', [

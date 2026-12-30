@@ -68,6 +68,19 @@ for (const p of PAGES) {
   if (!p.noindex) sitemap.push(paths);
 }
 
+// Vercel serves 404.html for any address that does not exist.
+write('404.html', layout({
+  c: bg, prod, site: SITE, tracking,
+  page: { meta: { title: 'Страницата не е намерена (404) – Николай Неков', description: 'Тази страница не съществува. Page not found.' }, noindex: true },
+  body: `<section class="band band--ivory" aria-labelledby="nf-h">
+  <div class="wrap stack">
+    <h1 id="nf-h">Тази страница не съществува</h1>
+    <p>Адресът е сменен или е сгрешен. <span lang="en">Page not found.</span></p>
+    <p><a class="btn btn--forest bt" href="/">Към началото</a> <a class="more" href="/services/">Услуги</a> <a class="more" href="/en/" lang="en">English</a></p>
+  </div>
+</section>`,
+}));
+
 // ── Apply questionnaire: /apply/ and /apply/result/ in both languages ──
 // Not in the sitemap and noindex unless APPLY_INDEXABLE=true (the owner turns it on after the soft launch).
 const applyIndexable = process.env.APPLY_INDEXABLE === 'true';
@@ -115,6 +128,13 @@ cpSync(join(root, 'src/styles/site.css'), join(out, 'css/site.css'));
 cpSync(join(root, 'src/motion.js'), join(out, 'js/motion.js'));
 cpSync(join(root, 'src/site.js'), join(out, 'js/site.js'));
 cpSync(join(root, 'src/favicon.svg'), join(out, 'favicon.svg'));
+// Browsers and phones still ask for these two by name. The .ico is a 48px PNG in an ICO wrapper.
+const icon = (size) => sharp(join(root, 'src/favicon.svg'), { density: 300 }).resize(size, size).png().toBuffer();
+writeFileSync(join(out, 'apple-touch-icon.png'), await icon(180));
+const png48 = await icon(48);
+const ico = Buffer.alloc(22);
+ico.writeUInt16LE(1, 2); ico.writeUInt16LE(1, 4); ico[6] = 48; ico[7] = 48; ico.writeUInt16LE(1, 10); ico.writeUInt16LE(32, 12); ico.writeUInt32LE(png48.length, 14); ico.writeUInt32LE(22, 18);
+writeFileSync(join(out, 'favicon.ico'), Buffer.concat([ico, png48]));
 if (tracking) cpSync(join(root, 'src/consent.js'), join(out, 'js/consent.js'));
 
 // ── Pass-through: assets and routes not yet rebuilt ──────────────────
@@ -162,8 +182,7 @@ if (!prod) {
   cpSync(join(root, 'robots.txt'), join(out, 'robots.txt'));
   // A page that exists only in Bulgarian gets no language alternates.
   const alt = (paths) => (paths.en ? ['bg', 'en'].map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${SITE}${paths[l]}"/>`).join('\n') + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${paths.bg}"/>\n` : '');
-  const today = new Date().toISOString().slice(0, 10);
-  const urls = sitemap.flatMap((paths) => [paths.bg, paths.en].filter(Boolean).map((loc) => `  <url>\n    <loc>${SITE}${loc}</loc>\n    <lastmod>${today}</lastmod>\n${alt(paths)}  </url>`));
+  const urls = sitemap.flatMap((paths) => [paths.bg, paths.en].filter(Boolean).map((loc) => `  <url>\n    <loc>${SITE}${loc}</loc>\n${alt(paths)}  </url>`));
   // The workshop has passed: it is left out of the sitemap and vercel.json marks it noindex.
   write('llms.txt', llmsTxt(en, SITE));
   write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`);

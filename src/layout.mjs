@@ -18,7 +18,7 @@ export function t(str) {
 /** Render [placeholder] text visibly. */
 export const ph = (s) => `<span class="ph">${esc(s)}</span>`;
 
-const SAME_AS = ['https://www.linkedin.com/in/nekov/', 'https://youtube.com/@NekovTalks', 'https://open.spotify.com/show/0Z8nmqnYq5uEvV0f5uHyLe'];
+const SAME_AS = ['https://www.linkedin.com/in/nekov/', 'https://open.spotify.com/show/0Z8nmqnYq5uEvV0f5uHyLe'];
 
 function jsonld(c, site, kind) {
   const person = {
@@ -38,6 +38,10 @@ function jsonld(c, site, kind) {
     });
   }
   if (kind === 'services') {
+    graph.push({
+      '@type': 'FAQPage',
+      mainEntity: c.services.faq.items.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+    });
     service.hasOfferCatalog = {
       '@type': 'OfferCatalog', name: c.services.h1,
       itemListElement: c.services.pillars.map((p) => ({
@@ -77,7 +81,9 @@ function head({ c, page, prod, site }) {
   ${prod && page.ld ? `<script type="application/ld+json">${JSON.stringify(page.ld).replace(/</g, '\\u003c')}</script>` : ''}
   ${(page.fonts || [`sofia-sans-${c.lang === 'bg' ? 'cyrillic' : 'latin'}-wght-normal.woff2`]).map((f) => `<link rel="preload" href="/fonts/${f}" as="font" type="font/woff2" crossorigin>`).join('\n  ')}
   <script>document.documentElement.classList.add('js')</script>
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   ${page.standalone ? '' : '<link rel="stylesheet" href="/css/site.css">'}
   ${page.stylesheet ? `<link rel="stylesheet" href="${page.stylesheet}">` : ''}
 </head>`;
