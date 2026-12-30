@@ -9,7 +9,7 @@ export const LEGAL = {
       sections: [
         ['Кой обработва данните ви', [
           'Администратор на личните данни е „Скилграунд“ ООД, ЕИК 205667722, ДДС № BG205667722, със седалище и адрес на управление: гр. София 1164, р-н Лозенец, бул. „Черни връх“ № 80, ет. 1, ап. 3, представлявано от управителя Николай Йорданов Неков.',
-          'За всичко, свързано с личните ви данни, пишете на n.nekov@gmail.com.',
+          'За всичко, свързано с личните ви данни, пишете на nikolay@nekov.com.',
         ]],
         ['Какви данни събираме', [
           'Данните, които сами въвеждате:',
@@ -68,7 +68,7 @@ export const LEGAL = {
           'По-старите страници /workshop/ и /thankyou/ зареждат Google Analytics, Meta Pixel и Google Fonts още при отварянето им. Можете да ограничите това от настройките на браузъра си.',
         ]],
         ['Вашите права', [
-          'Имате право на достъп до данните си, да поискате корекция, изтриване или ограничаване, да получите данните в преносим формат, да възразите срещу обработване и да оттеглите съгласие. Пишете на n.nekov@gmail.com. Отговаряме в срок до един месец.',
+          'Имате право на достъп до данните си, да поискате корекция, изтриване или ограничаване, да получите данните в преносим формат, да възразите срещу обработване и да оттеглите съгласие. Пишете на nikolay@nekov.com. Отговаряме в срок до един месец.',
           'Ако смятате, че правата ви са нарушени, можете да подадете жалба до Комисията за защита на личните данни: гр. София 1592, бул. „Проф. Цветан Лазаров“ № 2, kzld@cpdp.bg, www.cpdp.bg.',
         ]],
         ['Деца и промени', [
@@ -82,7 +82,7 @@ export const LEGAL = {
       h1: 'Общи условия',
       sections: [
         ['Кой предоставя услугите', [
-          'Сайтът nekov.com се управлява от „Скилграунд“ ООД, ЕИК 205667722, ДДС № BG205667722, гр. София 1164, р-н Лозенец, бул. „Черни връх“ № 80, ет. 1, ап. 3, управител Николай Йорданов Неков, имейл n.nekov@gmail.com.',
+          'Сайтът nekov.com се управлява от „Скилграунд“ ООД, ЕИК 205667722, ДДС № BG205667722, гр. София 1164, р-н Лозенец, бул. „Черни връх“ № 80, ет. 1, ап. 3, управител Николай Йорданов Неков, имейл nikolay@nekov.com.',
           'С ползването на сайта приемате тези условия.',
         ]],
         ['Какво представлява сайтът', [
@@ -95,7 +95,7 @@ export const LEGAL = {
           'Датата и часът се уговарят между страните. Ако трябва да преместите срещата, пишете ни предварително.',
         ]],
         ['Права на потребителите', [
-          'Ако сте потребител по смисъла на Закона за защита на потребителите и сте сключили договор от разстояние, имате право да се откажете в срок от 14 дни, без да посочвате причина, като ни пишете на n.nekov@gmail.com. Ако по ваше изрично искане сме започнали услугата преди изтичането на срока, дължите частта, която вече е изпълнена. Правото на отказ отпада, когато услугата е изпълнена изцяло с вашето изрично предварително съгласие и потвърждение, че ще го загубите.',
+          'Ако сте потребител по смисъла на Закона за защита на потребителите и сте сключили договор от разстояние, имате право да се откажете в срок от 14 дни, без да посочвате причина, като ни пишете на nikolay@nekov.com. Ако по ваше изрично искане сме започнали услугата преди изтичането на срока, дължите частта, която вече е изпълнена. Правото на отказ отпада, когато услугата е изпълнена изцяло с вашето изрично предварително съгласие и потвърждение, че ще го загубите.',
         ]],
         ['Проекти и партньорство', [
           'Проектите и партньорството за растеж се уреждат с отделна писмена оферта или договор, в които са обхватът, срокът, екипът и цената. При противоречие те имат предимство пред тези условия.',
@@ -127,7 +127,7 @@ export const LEGAL = {
       sections: [
         ['Who processes your data', [
           'The data controller is SkillGround OOD, company number (UIC) 205667722, VAT BG205667722, registered office: 80 Cherni Vrah Blvd., floor 1, apt. 3, Lozenets district, 1164 Sofia, Bulgaria, represented by its manager Nikolay Yordanov Nekov.',
-          'For anything about your personal data, write to n.nekov@gmail.com.',
+          'For anything about your personal data, write to nikolay@nekov.com.',
         ]],
         ['What data we collect', [
           'Data you enter yourself:',
@@ -186,7 +186,7 @@ export const LEGAL = {
           'The older pages /workshop/ and /thankyou/ load Google Analytics, Meta Pixel and Google Fonts as soon as they are opened. You can limit this in your browser settings.',
         ]],
         ['Your rights', [
-          'You have the right to access your data, to ask for correction, erasure or restriction, to receive it in a portable format, to object to processing and to withdraw consent. Write to n.nekov@gmail.com. We reply within one month.',
+          'You have the right to access your data, to ask for correction, erasure or restriction, to receive it in a portable format, to object to processing and to withdraw consent. Write to nikolay@nekov.com. We reply within one month.',
           'If you believe your rights have been breached, you can complain to the Commission for Personal Data Protection: 2 Prof. Tsvetan Lazarov Blvd., 1592 Sofia, kzld@cpdp.bg, www.cpdp.bg.',
         ]],
         ['Children and changes', [
@@ -200,7 +200,7 @@ export const LEGAL = {
       h1: 'Terms of use',
       sections: [
         ['Who provides the services', [
-          'nekov.com is operated by SkillGround OOD, company number (UIC) 205667722, VAT BG205667722, 80 Cherni Vrah Blvd., floor 1, apt. 3, Lozenets district, 1164 Sofia, Bulgaria, manager Nikolay Yordanov Nekov, email n.nekov@gmail.com.',
+          'nekov.com is operated by SkillGround OOD, company number (UIC) 205667722, VAT BG205667722, 80 Cherni Vrah Blvd., floor 1, apt. 3, Lozenets district, 1164 Sofia, Bulgaria, manager Nikolay Yordanov Nekov, email nikolay@nekov.com.',
           'By using the site you accept these terms.',
         ]],
         ['What the site is', [
@@ -213,7 +213,7 @@ export const LEGAL = {
           'The date and time are agreed between us. If you need to move the meeting, write to us in advance.',
         ]],
         ['Consumer rights', [
-          'If you are a consumer under the Bulgarian Consumer Protection Act and concluded a distance contract, you may withdraw within 14 days without giving a reason by writing to n.nekov@gmail.com. If at your express request we started the service within that period, you pay for the part already performed. The right of withdrawal is lost once the service has been fully performed with your express prior consent and acknowledgement that you will lose it.',
+          'If you are a consumer under the Bulgarian Consumer Protection Act and concluded a distance contract, you may withdraw within 14 days without giving a reason by writing to nikolay@nekov.com. If at your express request we started the service within that period, you pay for the part already performed. The right of withdrawal is lost once the service has been fully performed with your express prior consent and acknowledgement that you will lose it.',
         ]],
         ['Projects and partnership', [
           'Projects and growth partnership are governed by a separate written offer or contract setting out scope, timeline, team and price. Where they conflict with these terms, they prevail.',
