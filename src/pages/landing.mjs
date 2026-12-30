@@ -5,7 +5,7 @@ import { FIELDS, FORMS, TEXT_MAX } from '../../lib/leads/config.js';
 import { isProduction } from '../../lib/env.js';
 import { APPROVED, PAGES, PRESS } from '../landing/content.mjs';
 
-const EMAIL = 'n.nekov@gmail.com';
+const EMAIL = 'nikolay@nekov.com';
 const LINKEDIN = 'https://www.linkedin.com/in/nekov/';
 const ext = 'target="_blank" rel="noopener"';
 
