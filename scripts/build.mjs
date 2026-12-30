@@ -11,6 +11,7 @@ import { bg } from '../src/content/bg.mjs';
 import { en } from '../src/content/en.mjs';
 import { home } from '../src/pages/home.mjs';
 import { services } from '../src/pages/services.mjs';
+import { SOON_SENT } from '../src/pages/program-soon.mjs';
 import { trainings } from '../src/pages/trainings.mjs';
 import { privacy, sent, terms } from '../src/pages/simple.mjs';
 import { LEGAL } from '../src/content/legal.mjs';
@@ -67,6 +68,18 @@ for (const p of PAGES) {
   }
   if (!p.noindex) sitemap.push(paths);
 }
+
+// Thank-you page for the early list when the form is sent without JavaScript.
+if (bg.soon?.when) write(join(SOON_SENT, 'index.html'), layout({
+  c: bg, prod, site: SITE, tracking,
+  page: { meta: { title: 'Записани сте – Николай Неков', description: bg.soon.success }, noindex: true },
+  body: `<section class="band band--ivory" aria-labelledby="wl-h">
+  <div class="wrap stack">
+    <h1 id="wl-h">${bg.soon.success}</h1>
+    <p><a class="btn btn--forest bt" href="/">Към началото</a></p>
+  </div>
+</section>`,
+}));
 
 // Vercel serves 404.html for any address that does not exist.
 write('404.html', layout({

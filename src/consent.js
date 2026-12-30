@@ -37,9 +37,9 @@
     const seen = new IntersectionObserver((entries) => entries.forEach((e) => {
       if (!e.isIntersecting) return;
       seen.unobserve(e.target);
-      track(e.target.id === 'results' ? 'view_results' : 'view_form');
+      track({ results: 'view_results', 'program-soon': 'program_teaser_view' }[e.target.id] || 'view_form');
     }), { rootMargin: '0px 0px -30% 0px' });
-    document.querySelectorAll('#results, #contact').forEach((el) => seen.observe(el));
+    document.querySelectorAll('#results, #contact, #program-soon').forEach((el) => seen.observe(el));
   }
 
   const track = (name, params) => {
@@ -69,9 +69,10 @@
   });
   document.addEventListener('submit', (e) => {
     const f = e.target;
-    if (f.id === 'contact-form') return; // counted below, only once it is really sent
+    if (f.id === 'contact-form' || f.id === 'waitlist-form') return; // counted below, only once it is really sent
     if (f.classList.contains('lp-form')) return;
     track(f.querySelector('[name=intent][value=session]') ? 'stripe_click' : 'form_submit', { location: (f.closest('[id]') || {}).id || 'page' });
   });
+  window.addEventListener('waitlist:sent', () => track('program_waitlist_submit'));
   window.addEventListener('form:sent', () => track('form_submit', { location: 'contact' }));
 })();

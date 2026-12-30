@@ -142,6 +142,15 @@ check('no page loads the same script twice', walk('dist-verify-stg').filter((p) 
 
 check('past workshop: not in the sitemap, noindex header set, files untouched', !readFileSync('dist-verify-prod/sitemap.xml', 'utf8').includes('workshop') && ['/workshop/(.*)', '/en/workshop/(.*)'].every((src) => JSON.parse(readFileSync('vercel.json', 'utf8')).headers.some((h) => h.source === src && h.headers.some((x) => x.key === 'X-Robots-Tag' && x.value === 'noindex'))));
 
+{
+  const home = readFileSync('dist-verify-prod/index.html', 'utf8');
+  const at = (id) => home.indexOf(`id="${id}"`);
+  check('programme early list: Bulgarian home only, between "ways" and "mentoring", consent unchecked, no link to /programa/',
+    at('ways') < at('program-soon') && at('program-soon') < at('mentoring') && !readFileSync('dist-verify-prod/en/index.html', 'utf8').includes('program-soon')
+    && /<input type="checkbox" name="consent" required>/.test(home) && !home.includes('/programa'));
+  check('programme early list: the privacy policy covers it', readFileSync('dist-verify-prod/privacy/index.html', 'utf8').includes('Ранен списък за Business Growth Program'));
+}
+
 // ── Contact endpoint ──
 const { handleContact } = await import('../lib/contact.js');
 process.env.LEADS_DIR = 'dist-verify-leads';

@@ -368,3 +368,15 @@ details[open]>p{animation:answer .24s cubic-bezier(.2,.7,.2,1)}
 .roles-help p{margin:0;color:var(--muted)}
 .roles-help__links{display:flex;flex-wrap:wrap;gap:0 32px;margin:24px 0 0}
 @media (max-width:860px){.roles-help{grid-template-columns:minmax(0,1fr)}}
+
+/* ── Early list for the programme: compact and secondary ───────────── */
+.soon{padding-block:48px}
+.soon__grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:56px;align-items:center}
+.soon .label{margin-bottom:8px}
+.soon h2{font-size:30px;margin-bottom:12px}
+.soon .form input[type=tel]{width:100%;min-height:50px;padding:12px 14px;border-radius:6px;border:1px solid var(--field-line);background:var(--card);color:var(--ink);font:400 17px var(--font)}
+.soon .form__error{color:#8A2B12}
+.soon .form [aria-invalid=true]{border-color:#8A2B12!important}
+.soon .consent input{accent-color:var(--forest)}
+.soon__done{font-size:20px;font-weight:700}
+@media (max-width:860px){.soon{padding-block:36px}.soon__grid{grid-template-columns:minmax(0,1fr);gap:20px}.soon h2{font-size:27px}}

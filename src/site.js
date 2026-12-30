@@ -32,6 +32,80 @@ if (location.hash === '#past-events' && (location.pathname === '/' || location.p
   location.replace((location.pathname === '/en/' ? '/en' : '') + '/trainings/#past-events');
 }
 
+// Early list for the programme. Without JavaScript it posts natively; with it, the visitor stays on the page.
+const waitlist = document.getElementById('waitlist-form');
+if (waitlist) {
+  const errors = JSON.parse(waitlist.dataset.errors);
+  const { email, consent } = waitlist.elements;
+  const button = waitlist.querySelector('button[type=submit]');
+  const general = waitlist.querySelector('[data-form-error]');
+  const label = button.textContent;
+  waitlist.noValidate = true;
+
+  const show = (input, id, text) => {
+    let p = document.getElementById(id);
+    if (!p) {
+      p = document.createElement('p');
+      p.id = id;
+      p.className = 'form__error';
+      (input.closest('label') || input).after(p);
+    }
+    p.textContent = text;
+    p.hidden = !text;
+    input.setAttribute('aria-invalid', String(Boolean(text)));
+    if (text) input.setAttribute('aria-describedby', id); else input.removeAttribute('aria-describedby');
+  };
+  email.addEventListener('input', () => show(email, 'wl-email-error', ''));
+  consent.addEventListener('change', () => show(consent, 'wl-consent-error', ''));
+
+  const busy = (on) => {
+    button.disabled = on;
+    button.textContent = on ? button.dataset.sending : label;
+  };
+  window.addEventListener('pageshow', () => busy(false));
+
+  waitlist.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    general.hidden = true;
+    if (button.disabled) return;
+    const badEmail = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim());
+    show(email, 'wl-email-error', badEmail ? errors.email : '');
+    show(consent, 'wl-consent-error', consent.checked ? '' : errors.consent);
+    if (badEmail || !consent.checked) { (badEmail ? email : consent).focus(); return; }
+    busy(true);
+    waitlist.elements.submitted_at.value = new Date().toISOString();
+    const data = new URLSearchParams(new FormData(waitlist));
+    try {
+      const signal = AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined;
+      let ok;
+      if (waitlist.action.startsWith('https://formsubmit.co/')) {
+        data.delete('_next');
+        const res = await fetch(waitlist.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
+          method: 'POST', signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(Object.fromEntries(data)),
+        });
+        const body = await res.json().catch(() => ({}));
+        ok = res.ok && String(body.success) === 'true';
+      } else {
+        const res = await fetch(waitlist.action, { method: 'POST', signal, body: data });
+        ok = res.ok && res.redirected;
+      }
+      if (!ok) throw new Error('not sent');
+      window.dispatchEvent(new CustomEvent('waitlist:sent'));
+      const done = document.createElement('p');
+      done.className = 'soon__done';
+      done.setAttribute('role', 'status');
+      done.tabIndex = -1;
+      done.textContent = waitlist.dataset.success;
+      waitlist.replaceWith(done);
+      done.focus();
+    } catch {
+      general.textContent = errors.send;
+      general.hidden = false;
+      busy(false);
+    }
+  });
+}
+
 // Contact form. Without JavaScript it posts natively; with it, errors sit next to their field,
 // the button locks while sending, and what was typed stays put if sending fails.
 const form = document.getElementById('contact-form');

@@ -4,7 +4,7 @@
 
 export const LEGAL = {
   bg: {
-    updated: 'Последна актуализация: 25 декември 2026 г.',
+    updated: 'Последна актуализация: 30 декември 2026 г.',
     privacy: {
       sections: [
         ['Кой обработва данните ви', [
@@ -15,6 +15,7 @@ export const LEGAL = {
           'Данните, които сами въвеждате:',
           [
             'Форма за запитване: име, имейл, компания или сайт (по желание), тема и съобщение.',
+            'Ранен списък за Business Growth Program: имейл и, по желание, телефон, плюс датата, часа и текста на съгласието ви.',
             'Заявка за стратегическа сесия: име, имейл и отговорите за бизнеса, целта и етапа ви.',
             'Кандидатурите на страниците /rastezh/, /start/ и /kompanii/: отговорите на въпросите, име, имейл, а според страницата и телефон, компания или сайт и длъжност. Отделно можете да поискате да получавате новини.',
           ],
@@ -28,6 +29,7 @@ export const LEGAL = {
             'За да пазим сайта от спам и злоупотреби: легитимен интерес (буква „е“).',
             'За статистика и реклама чрез Google Analytics и Meta Pixel: вашето съгласие (буква „а“).',
             'За изпращане на новини: вашето отделно съгласие (буква „а“).',
+            'За да ви пратим информация за Business Growth Program на оставените имейл и телефон: вашето съгласие (буква „а“).',
           ],
           'Можете да оттеглите съгласието си по всяко време. Това не засяга обработването преди оттеглянето.',
         ]],
@@ -53,6 +55,7 @@ export const LEGAL = {
             'Договори и счетоводни документи: в сроковете, изисквани от закона.',
             'Данни за статистика: според настройките на услугата, до 14 месеца.',
             'Съгласие за новини: докато не го оттеглите.',
+            'Ранен списък за Business Growth Program: докато оттеглите съгласието си, но не повече от 12 месеца. За изтриване ни пишете и заличаваме записа.',
           ],
         ]],
         ['Бисквитки и подобни технологии', [
@@ -119,7 +122,7 @@ export const LEGAL = {
     },
   },
   en: {
-    updated: 'Last updated: 25 December 2026',
+    updated: 'Last updated: 30 December 2026',
     privacy: {
       sections: [
         ['Who processes your data', [
@@ -130,6 +133,7 @@ export const LEGAL = {
           'Data you enter yourself:',
           [
             'Enquiry form: name, email, company or website (optional), topic and message.',
+            'Early list for the Business Growth Program: email and, optionally, phone, with the date, time and text of your consent.',
             'Strategy session request: name, email and your answers about the business, goal and stage.',
             'Applications on /rastezh/, /start/ and /kompanii/: your answers, name, email and, depending on the page, phone, company or website and job title. You can separately ask to receive news.',
           ],
@@ -143,6 +147,7 @@ export const LEGAL = {
             'To protect the site from spam and abuse: legitimate interest (point f).',
             'For statistics and advertising with Google Analytics and Meta Pixel: your consent (point a).',
             'To send news: your separate consent (point a).',
+            'To send you information about the Business Growth Program at the email and phone you leave: your consent (point a).',
           ],
           'You can withdraw consent at any time. This does not affect processing done before.',
         ]],
@@ -168,6 +173,7 @@ export const LEGAL = {
             'Contracts and accounting documents: for the periods required by law.',
             'Statistics data: according to the settings of the service, up to 14 months.',
             'Consent for news: until you withdraw it.',
+            'Early list for the Business Growth Program: until you withdraw your consent, and no longer than 12 months. Write to us and we delete the entry.',
           ],
         ]],
         ['Cookies and similar technologies', [

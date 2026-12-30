@@ -1,5 +1,6 @@
 // Home page, ten sections (brief §4). Copy comes from the content files; claims that are not yet
 // confirmed go through facts.mjs.
+import { programSoon } from './program-soon.mjs';
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -194,5 +195,5 @@ ${faqItems(c).map(([q, a], i) => `    <details><summary>${esc(q)}</summary><p>${
 </section>`;
 
 export function home(c, img) {
-  return [hero(c, img), press(c), about(c, img), results(c, img), voices(c, img), when(c), ways(c), mentoring(c, img), faq(c), contact(c, `${c.base}/`)].join('\n');
+  return [hero(c, img), press(c), about(c, img), results(c, img), voices(c, img), when(c), ways(c), programSoon(c), mentoring(c, img), faq(c), contact(c, `${c.base}/`)].join('\n');
 }
