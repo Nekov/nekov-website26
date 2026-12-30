@@ -123,7 +123,7 @@ function voices(c, img) {
       <div><blockquote>${open}${esc(l.q)}${close}</blockquote><figcaption><strong>${esc(l.who)}</strong>, ${esc(l.role)}</figcaption></div>
     </figure>
     <div class="voice-pair" data-st>
-      ${v.others.map((q) => `<figure><blockquote>${open}${esc(q.q)}${close}</blockquote><figcaption><strong>${esc(q.who)}</strong>, ${role(q)}</figcaption></figure>`).join('\n      ')}
+      ${v.others.map((q) => `<figure><blockquote>${open}${esc(q.q)}${close}</blockquote><figcaption>${img(q.photo, { alt: q.who, sizes: '72px', cls: '' })}<span><strong>${esc(q.who)}</strong>${role(q)}</span></figcaption></figure>`).join('\n      ')}
     </div>
   </div>
 </section>`;

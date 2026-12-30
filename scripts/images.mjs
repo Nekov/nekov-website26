@@ -15,6 +15,8 @@ const SOURCES = {
   'jaya-website': 'jaya-website.png',
   'utopia-forest': 'utopia-forest-loyalty.png',
   'alexandra-algafari': 'alexandra-algafari.jpeg',
+  'lloyd-butler': 'lloyd-butler.jpg',
+  'alexandra-stoyanova': 'alexandra-stoyanova.jpg',
   'nekov-workshop': 'nekov-workshop.jpg',
   'nekov-microphone': 'nekov-microphone.jpg',
   'nekov-explains': 'nekov-explains.jpg',
