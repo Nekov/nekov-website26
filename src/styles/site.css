@@ -388,3 +388,30 @@ details[open]>p{animation:answer .24s cubic-bezier(.2,.7,.2,1)}
 .soon__spots{margin:0 0 8px}
 .soon__spots strong{display:block;font-size:18px;margin-bottom:4px}
 @media (max-width:860px){.soon{padding-block:36px}.soon__grid{grid-template-columns:minmax(0,1fr);gap:20px}.soon h2{font-size:27px}.soon__facts{margin:14px 0}.soon__facts li{padding-inline:12px}}
+/* Tighter version of the programme block (owner: "a bit more compact"). */
+.soon{padding-block:32px}
+.soon h2{font-size:28px;margin-bottom:0}
+.soon p{font-size:16px;line-height:1.45}
+.soon .label{margin-bottom:4px;font-size:15px}
+.soon__facts{margin:12px 0}
+.soon__facts strong{font-size:30px}
+.soon__facts small{font-size:16px}
+.soon__facts span{font-size:14px}
+.soon__spots{margin:0 0 2px}
+.soon__spots strong{font-size:17px;margin-bottom:0}
+.soon .form{gap:4px;font-size:16px}
+.soon .form label{font-size:15px}
+.soon .form input[type=email],.soon .form input[type=tel]{min-height:44px;padding:8px 12px;font-size:16px}
+.soon .form .consent{font-size:13px;line-height:1.4;margin-top:4px;gap:10px}
+.soon .form .consent input{width:20px;height:20px}
+.soon .form .btn{margin-top:6px;min-height:44px;padding-block:8px}
+@media (min-width:861px){
+  .soon .form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-flow:row dense;column-gap:12px}
+  .soon .form>*{grid-column:1/-1}
+  .soon .form label[for=wl-email]{grid-column:1;grid-row:2}
+  .soon .form label[for=wl-phone]{grid-column:2;grid-row:2}
+  .soon .form #wl-email{grid-column:1;grid-row:3}
+  .soon .form #wl-phone{grid-column:2;grid-row:3}
+  .soon .form .soon__spots{grid-row:1}
+}
+@media (max-width:860px){.soon{padding-block:28px}.soon__grid{gap:14px}.soon h2{font-size:25px}.soon__facts{margin:10px 0}}
