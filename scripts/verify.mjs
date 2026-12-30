@@ -245,7 +245,7 @@ check('tracking: ENABLE_TRACKING=true is ignored outside production', !readFileS
   check('landing: unapproved material is absent in production and tagged on previews', !prodPages.includes('lp-draft') && waiting.every((k) => !prodPages.includes(WORDS[k])) && LP.map((p) => page('dist-verify-stg', p)).join('').includes('lp-draft') === waiting.length > 0);
   build({ SITE_ENV: '', VERCEL_ENV: '', JANUARY_FILLED: 'true' }, 'dist-verify-full');
   check('landing: one setting switches all three pages to the waiting list', LP.every((p) => { const h = page('dist-verify-full', p); return h.includes('Януари е запълнен.') && !h.includes('1 място') && !h.includes('1 нов клиент'); }));
-  check('landing: questions are readable without JavaScript and an email is offered', LP.every((p) => { const h = page('dist-verify-prod', p); return h.includes('class="lp-q"') && /<noscript>[^]*mailto:hello@nekov\.com/.test(h); }));
+  check('landing: questions are readable without JavaScript and an email is offered', LP.every((p) => { const h = page('dist-verify-prod', p); return h.includes('class="lp-q"') && /<noscript>[^]*mailto:n\.nekov@gmail\.com/.test(h); }));
   check('landing: no third-party script before consent', LP.every((p) => !EXTERNAL_TRACKING.test(page('dist-verify-trk', p)) && page('dist-verify-trk', p).includes('consent-banner')));
 }
 
