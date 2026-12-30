@@ -162,7 +162,7 @@ function ways(c) {
 
 function mentoring(c, img) {
   const m = c.mentoring;
-  const photos = ['nekov-lecture', 'nekov-microphone', 'nekov-stage'];
+  const photos = ['nekov-lecture', 'nekov-microphone', 'nekov-speaking-4'];
   const text = (name, x) => {
     if (name === '9 Academy') return pick('academyAlumni', mark(c, 'academyAlumni', esc(x)), esc(m.academyFallback));
     if (x.includes('UniStart')) return pick('unistart', mark(c, 'unistart', esc(x)), esc(m.clubFallback));
