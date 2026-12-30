@@ -3,6 +3,7 @@
 import { isProduction } from '../../lib/env.js';
 
 export const FACTS = {
+  extraTrainings: { confirmed: true }, // the five further trainings on /about/ (owner, 30 Dec 2026)
   karavaniGrowth: { confirmed: true }, // 2,7x in a year (owner, 25 Dec 2026)
   fixedNet: { confirmed: true }, // -45%, +50%, +24%, +23% (owner, 25 Dec 2026)
   brands: { confirmed: true }, // UniCredit Bulbank, Telenor, SiteGround (owner, 25 Dec 2026); text only, no logos or links

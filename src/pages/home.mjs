@@ -11,7 +11,7 @@ import { contact } from './contact.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 /** Wraps a claim that is not confirmed yet. `html` must already be escaped. */
-const mark = (c, key, html) => (factState(key) === 'marked'
+export const mark = (c, key, html) => (factState(key) === 'marked'
   ? `<span class="unconfirmed" data-fact="${key}">${html}<sup>${c.lang === 'en' ? 'unconfirmed' : 'непотвърдено'}</sup></span>`
   : html);
 
@@ -26,11 +26,16 @@ const logo = (dir, name) => {
 const statList = (items, cls = 'stats') => `<dl class="${cls}">${items.map(([n, label, wrap = (x) => x]) => `<div><dt data-n>${esc(n)}</dt><dd>${wrap(esc(label))}</dd></div>`).join('')}</dl>`;
 const rule = '<span class="rule" data-ln aria-hidden="true"></span>';
 
-function hero(c, img) {
+export const heroFigures = (c) => {
   const h = c.hero;
-  const figures = h.figures.map(([n, l], i) => (i === 3
+  return h.figures.map(([n, l], i) => (i === 3
     ? pick('unistart', [n, mark(c, 'unistart', esc(l))], [h.unistartFallback[0], esc(h.unistartFallback[1])])
     : [n, esc(l)]));
+};
+
+function hero(c, img) {
+  const h = c.hero;
+  const figures = heroFigures(c);
   const availability = c.availability.hero ? `${esc(c.availability.hero)} ` : '';
   return `<section class="band--forest on-green" id="top">
   <div class="wrap hero__grid">
@@ -49,7 +54,7 @@ function hero(c, img) {
 </section>`;
 }
 
-const press = (c) => `<section class="press band--light" aria-labelledby="press-h">
+export const press = (c) => `<section class="press band--light" aria-labelledby="press-h">
   <div class="wrap">
     <h2 id="press-h">${esc(c.press.title)}</h2>
     <ul class="names">${c.press.names.map((n) => `<li>${logo('media', n)}</li>`).join('')}</ul>
@@ -66,16 +71,19 @@ function about(c, img) {
       <p class="about__lead">${esc(a.lead)}</p>
       <ul class="roles">${a.roles.map(([h, x]) => `<li><h3>${esc(h)}</h3><p>${esc(x)}</p></li>`).join('')}</ul>
       <p class="awards">${esc(a.awards)}</p>
+      <p><a class="more" href="${c.base}/about/">${esc(a.more)} →</a></p>
     </div>
   </div>
 </section>`;
 }
 
-function results(c, img) {
+export function results(c, img, mine) {
   const r = c.results, k = r.karavani, f = r.fixed;
+  // "My role" lines exist on /about/ only; an empty one is left out.
+  const my = (key) => (mine?.roles[key] ? `<p class="my-role"><strong>${esc(mine.label)}:</strong> ${esc(mine.roles[key])}</p>` : '');
   const growth = pick('karavaniGrowth', [[k.growth[0], k.growth[1], (x) => mark(c, 'karavaniGrowth', x)]], []);
   const fixed = pick('fixedNet', `<article class="boxed" data-rv>
-      <div class="case-text"><h3>${mark(c, 'fixedNet', esc(f.name))}</h3><p>${esc(f.text)}</p></div>
+      <div class="case-text"><h3>${mark(c, 'fixedNet', esc(f.name))}</h3><p>${esc(f.text)}</p>${my('fixed')}</div>
       ${statList(f.stats, 'stats stats--2')}
     </article>`, '');
   const clients = r.clients.map((n) => {
@@ -86,6 +94,7 @@ function results(c, img) {
         ${img(key, { alt: p.alt, sizes: '(max-width: 860px) 100vw, 520px', cls })}
         <h3>${esc(p.name)}</h3>
         <p>${esc(p.text)}</p>
+        ${my(key.split('-')[0])}
       </article>`;
   return `<span id="cases" class="anchor"></span>
 <section class="band band--light" id="results" aria-labelledby="results-h">
@@ -96,6 +105,7 @@ function results(c, img) {
       <div class="case-text">
         <h3>${esc(k.name)}</h3>
         <p>${esc(k.text)}</p>
+        ${my('karavani')}
         ${statList([...growth, ...k.stats])}
       </div>
     </article>
@@ -112,7 +122,7 @@ function results(c, img) {
 </section>`;
 }
 
-function voices(c, img) {
+export function voices(c, img) {
   const v = c.voices, l = v.lead;
   const role = (q) => (q.fact ? pick(q.fact, mark(c, q.fact, esc(q.role)), esc(q.fallbackRole)) : esc(q.role));
   const open = c.lang === 'en' ? '“' : '„', close = c.lang === 'en' ? '”' : '“';

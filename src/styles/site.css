@@ -415,3 +415,18 @@ details[open]>p{animation:answer .24s cubic-bezier(.2,.7,.2,1)}
   .soon .form .soon__spots{grid-row:1}
 }
 @media (max-width:860px){.soon{padding-block:28px}.soon__grid{gap:14px}.soon h2{font-size:25px}.soon__facts{margin:10px 0}}
+
+/* /about/ */
+.about-h1{font-size:42px;line-height:1.08}
+.hero-shot--portrait img{object-position:50% 20%}
+.press__awards{flex-basis:100%;margin:0}
+.trainings{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px}
+.trainings li{border-top:1px solid var(--border);padding:18px 0}
+.trainings h3{font-size:20px;padding-bottom:6px}
+.trainings p{color:var(--muted)}
+.my-role{font-size:16px}
+.link-card--light{background:var(--card)}
+.about-next{display:flex;flex-direction:column;gap:20px}
+.about-next__soon{margin:0;font-size:16px}
+.about-next__soon a{color:inherit;display:inline-flex;align-items:center;min-height:44px}
+@media (max-width:860px){.about-h1{font-size:32px}.trainings{grid-template-columns:minmax(0,1fr)}.hero-shot--portrait{height:380px}}

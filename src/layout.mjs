@@ -92,7 +92,10 @@ function head({ c, page, prod, site }) {
 function nav(c, page) {
   const n = c.nav;
   const home = `${c.base}/`;
-  const items = n.links.map(([t, h]) => `<li><a class="nl" href="${home}${h}">${esc(t)}</a></li>`).join('');
+  // "About" stays an anchor on the home page and opens the full page from everywhere else.
+  const onHome = page.canonical === home;
+  const to = (h) => (h === '#about' && !onHome ? `${home}about/` : `${home}${h}`);
+  const items = n.links.map(([t, h]) => `<li><a class="nl" href="${to(h)}">${esc(t)}</a></li>`).join('');
   const sw = page.switch || { bg: '/', en: '/en/' };
   const other = c.lang === 'bg' ? 'en' : 'bg';
   return `<header class="nav on-green">

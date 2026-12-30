@@ -12,6 +12,7 @@ import { en } from '../src/content/en.mjs';
 import { home } from '../src/pages/home.mjs';
 import { services } from '../src/pages/services.mjs';
 import { SOON_SENT } from '../src/pages/program-soon.mjs';
+import { about } from '../src/pages/about.mjs';
 import { trainings } from '../src/pages/trainings.mjs';
 import { privacy, sent, terms } from '../src/pages/simple.mjs';
 import { LEGAL } from '../src/content/legal.mjs';
@@ -44,6 +45,7 @@ const sitemap = [];
 // bg path -> { build(c), meta(c), noindex }
 const PAGES = [
   { path: '/', meta: (c) => c.meta, body: (c) => home(c, img), jsonld: 'home' },
+  { path: '/about/', meta: (c) => c.aboutPage.meta, body: (c) => about(c, img), jsonld: 'about' },
   { path: '/services/', meta: (c) => c.services.meta, body: (c) => services(c, { stripeConfigured }), jsonld: 'services' },
   { path: '/trainings/', meta: (c) => c.trainings.meta, body: (c) => trainings(c, img) },
   { path: '/privacy/', meta: (c) => c.privacy.meta, body: (c) => privacy(c) },
