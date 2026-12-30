@@ -187,10 +187,10 @@ section[id],article[id],div[id]{scroll-margin-top:72px}
 .intro{max-width:760px;display:flex;flex-direction:column;gap:14px}
 .intro p{color:var(--muted)}
 .gallery{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.1fr);gap:16px}
-.gallery img{width:100%;height:270px;object-fit:cover;border-radius:8px}
+.gallery img{width:100%;height:380px;object-fit:cover;border-radius:8px}
 .gallery img:nth-child(1){object-position:20% 50%}
 .gallery img:nth-child(2){object-position:45% 50%}
-.gallery img:nth-child(3){object-position:72% 20%}
+.gallery img:nth-child(3){object-position:50% 58%}
 .programmes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 36px}
 .programmes article{border-top:1px solid var(--sand-line);padding-top:18px}
 .prog h3{display:block}
